@@ -136,8 +136,13 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
 
     let menu = Menu::new();
     menu.append(Some("Preferences"), Some("app.preferences"));
-    // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
+    menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
+
+    menu.append(Some("What’s New"), Some("app.shortcuts"));
     menu.append(Some("About SparkleShare"), Some("app.about"));
+
+    menu.append(Some("Close"), Some("app.about"));
+
 
     button.set_popover(
         Some(&PopoverMenu::from_model(Some(&menu)))

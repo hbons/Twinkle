@@ -7,7 +7,7 @@
 //   ～ Lovingly Handcrafted Code ～
 
 
-use gio::SimpleAction;
+use gio::{ Settings, SimpleAction };
 use gtk4::prelude::*;
 use libadwaita::Application;
 
@@ -22,7 +22,8 @@ pub fn preferences_action(app: &Application) -> SimpleAction {
 
     action.connect_activate(move |_, _| {
         if let Some(active_window) = app_handle.active_window() {
-            show_preferences_dialog(&active_window);
+            let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
+            show_preferences_dialog(&active_window, &settings);
         }
     });
 

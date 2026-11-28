@@ -13,17 +13,16 @@
             <default>'git@localhost'</default>
         </key>
 
-
         <!-- Sync -->
-        <key name="polling-interval" type="i">
-            <default>60</default>
-        </key>
-
         <key name="sync-in-background" type="b">
             <default>true</default>
         </key>
         <key name="sync-on-startup" type="b">
-            <default>true</default>
+            <default>false</default>
+        </key>
+
+        <key name="polling-interval" type="i">
+            <default>60</default>
         </key>
     </schema>
 </schemalist>
