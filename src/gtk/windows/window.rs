@@ -88,6 +88,8 @@ pub fn window_show_empty_state(
         .halign(Align::Fill)
         .build();
 
+    button.set_action_name(Some("app.setup"));
+
     let button2 = Button::builder()
         .label("Local Folder…")
         .css_classes(["pill"])
@@ -169,8 +171,8 @@ pub fn add_menu_new(app: &Application) -> MenuButton {
     app.add_action(&action);
 
     let menu = Menu::new();
-    menu.append(Some("_Remote Repository…"), Some("app.remote-repository"));
-    menu.append(Some("_Local Folder…"), Some("app.local-folder"));
+    menu.append(Some("_Remote Repository…"), Some("app.setup"));
+    menu.append(Some("_Local Folder…"), Some("app.setup"));
 
     button.set_popover(
         Some(&PopoverMenu::from_model(Some(&menu)))
