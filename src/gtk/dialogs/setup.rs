@@ -9,6 +9,7 @@
 
 use gtk4::{
     Button,
+    CheckButton,
     Orientation,
     Window,
 };
@@ -34,15 +35,16 @@ pub fn show_setup_dialog(parent: &Window) {
 
 
     let header = HeaderBar::new();
-    let entry = EntryRow::builder()
+
+    let entry = ActionRow::builder()
         .title("Local Path")
-        .text("~/SparkleShare")
+        .subtitle("~/Projects/SparkleShare")
         // TODO: Placeholder: Anonymous
         .build();
 
 
     let folder_button = Button::builder()
-        .icon_name("folder")
+        .icon_name("folder-symbolic")
         // .label("Copy")
         .build();
 
@@ -59,7 +61,8 @@ pub fn show_setup_dialog(parent: &Window) {
 
     let copy_button = Button::builder()
         .icon_name("edit-copy-symbolic")
-        // .label("Copy")
+        .label("Copy")
+        .css_classes(["regular"])
         .build();
 
     copy_button.set_valign(gtk4::Align::Center);
@@ -68,7 +71,6 @@ pub fn show_setup_dialog(parent: &Window) {
 
     let paste_button = Button::builder()
         .icon_name("edit-paste-symbolic")
-        // .label("Copy")
         .build();
 
     paste_button.set_valign(gtk4::Align::Center);
@@ -88,6 +90,17 @@ pub fn show_setup_dialog(parent: &Window) {
     row.add_suffix(&copy_button);
 
 
+
+    let checkbox = CheckButton::builder()
+        .label(" Trust github.com")
+        // .use_markup(true)
+        .margin_end(80)
+        .build();
+
+    let trust_row = ActionRow::new();
+    trust_row.add_prefix(&checkbox);
+
+
     let group = PreferencesGroup::builder()
         // .title("Author")
         .separate_rows(true)
@@ -100,8 +113,8 @@ pub fn show_setup_dialog(parent: &Window) {
 //     rows.set_vexpand(false);
     group.add(&entry);
     group.add(&entry2);
+    group.add(&trust_row);
     group.add(&row);
-
 
     let page = PreferencesPage::builder()
         .title("Preferences")
