@@ -8,15 +8,20 @@
 
 
 use gtk4::{
+    pango::EllipsizeMode,
+    Align,
     Button,
     CheckButton,
+    Label,
     Orientation,
+    Spinner,
     Window,
 };
 
 use libadwaita::prelude::*;
 use libadwaita::{
     ActionRow,
+    ButtonContent,
     Dialog,
     EntryRow,
     HeaderBar,
@@ -28,124 +33,158 @@ use libadwaita::{
 pub fn show_setup_dialog(parent: &Window) {
     let dialog = Dialog::builder()
         .title("Sync Remote Repository")
-        .width_request(400)
-
-        // .parent(parent)
+        .width_request(450)
         .build();
 
-
-    let header = HeaderBar::new();
-
-    let entry = ActionRow::builder()
-        .title("Local Path")
-        .subtitle("~/Projects/SparkleShare")
-        // TODO: Placeholder: Anonymous
+    let header = HeaderBar::builder()
+        .css_classes(["flat"])
         .build();
-
-
-    let folder_button = Button::builder()
-        .icon_name("folder-symbolic")
-        // .label("Copy")
-        .build();
-
-    folder_button.set_valign(gtk4::Align::Center);
-    folder_button.set_vexpand(false);
-    folder_button.add_css_class("flat");
-
-    let entry2 = EntryRow::builder()
-        .title("Remote Url")
-        .text("ssh://git@github.com/hbons/SparkleShare")
-
-        // TODO: Placeholder: Anonymous
-        .build();
-
-    let copy_button = Button::builder()
-        .icon_name("edit-copy-symbolic")
-        .label("Copy")
-        .css_classes(["regular"])
-        .build();
-
-    copy_button.set_valign(gtk4::Align::Center);
-    copy_button.set_vexpand(false);
-    copy_button.add_css_class("flat");
-
-    let paste_button = Button::builder()
-        .icon_name("edit-paste-symbolic")
-        .build();
-
-    paste_button.set_valign(gtk4::Align::Center);
-    paste_button.set_vexpand(false);
-    paste_button.add_css_class("flat");
-
-    entry.add_suffix(&folder_button);
-    entry2.add_suffix(&paste_button);
-
-    let row = ActionRow::builder()
-        .title("Public Key")
-        // .subtitle("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .subtitle("ssh-ed25519 AAAAC3NzaC1l…")
-        // TODO: Placeholder: Anonymous
-        .build();
-
-    row.add_suffix(&copy_button);
-
-
-
-    let checkbox = CheckButton::builder()
-        .label(" Trust github.com")
-        // .use_markup(true)
-        .margin_end(80)
-        .build();
-
-    let trust_row = ActionRow::new();
-    trust_row.add_prefix(&checkbox);
-
 
     let group = PreferencesGroup::builder()
-        // .title("Author")
-        .separate_rows(true)
-        .build();
-//
-//     let rows = ListBox::new();
-//     rows.add_css_class("boxed-list");
-//     rows.set_valign(Align::Start);
-//     rows.set_hexpand(true);
-//     rows.set_vexpand(false);
-    group.add(&entry);
-    group.add(&entry2);
-    group.add(&trust_row);
-    group.add(&row);
-
-    let page = PreferencesPage::builder()
-        .title("Preferences")
-        .icon_name("org.gnome.Settings-system-symbolic")
+        // .separate_rows(true)
         .build();
 
+    group.add(&row_local_folder());
+    group.add(&row_remote_url());
+    group.add(&row_trust());
+    group.add(&row_public_key());
 
     let group2 = PreferencesGroup::builder()
-        // .title("Author")
         .build();
 
     let button = Button::builder()
         .label("Sync")
         .css_classes(["pill", "suggested-action"])
-        .halign(gtk4::Align::Center)
+        .halign(Align::Center)
         .width_request(150)
+        .hexpand(false)
         .build();
 
-    button.set_hexpand(false);
+    group2.add(&label_hint());
     group2.add(&button);
 
+    let page = PreferencesPage::new();
     page.add(&group);
     page.add(&group2);
 
     let layout = gtk4::Box::new(Orientation::Vertical, 0);
-
     layout.append(&header);
     layout.append(&page);
 
     dialog.set_child(Some(&layout));
-    header.add_css_class("flat");
-
     dialog.present(Some(parent));
+}
+
+
+fn row_local_folder() -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Local Path")
+        .subtitle("~/Projects/SparkleShare")
+        .build();
+
+    let folder_button = Button::builder()
+        .icon_name("folder-symbolic")
+        .valign(Align::Center)
+        .vexpand(false)
+        .tooltip_text("Choose Local Path")
+        .css_classes(["flat"])
+        .build();
+
+    row.add_suffix(&folder_button);
+    row
+}
+
+
+fn row_remote_url() -> EntryRow {
+    let row = EntryRow::builder()
+        .title("Remote Url")
+        .text("git@github.com:hbons/SparkleShare")
+        .build();
+
+    // let paste_button = Button::builder()
+    //     .icon_name("edit-paste-symbolic")
+    //     .css_classes(["flat"])
+    //     .vexpand(false)
+    //     .valign(Align::Center)
+    //     .build();
+
+    let spinner = Spinner::new();
+    spinner.start();
+
+    row.add_suffix(&spinner);
+    row
+}
+
+
+fn row_trust() -> ActionRow {
+    let checkbox = CheckButton::builder()
+        .label(" Trust github.com")
+        // .label(" github.com is trusted")
+        // .sensitive(false)
+        .active(true)
+        .hexpand(false)
+        .margin_end(80)
+        .build();
+
+    let label = Label::builder()
+        .label("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .css_classes(["dimmed", "monospace"])
+        .hexpand(true)
+        .ellipsize(EllipsizeMode::End)
+        .build();
+
+    let button = Button::builder()
+        .icon_name("help-about-symbolic")
+        .valign(Align::Center)
+        .vexpand(false)
+        .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .css_classes(["flat"])
+        .build();
+
+    let row = ActionRow::new();
+    row.add_prefix(&checkbox);
+    row.add_suffix(&label);
+    row.add_suffix(&button);
+    row
+}
+
+
+fn row_public_key() -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Public Key")
+        // .subtitle("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .subtitle("ssh-ed25519 AAAAC3NzaC1l…")
+        // .css_classes(["monospace"])
+        // TODO: Placeholder: Anonymous
+        .build();
+
+    let content = ButtonContent::builder()
+        .icon_name("edit-copy-symbolic")
+        .label("Copy")
+        .build();
+
+    let copy_button = Button::builder()
+        .child(&content)
+        .css_classes(["regular"])
+        .tooltip_text("Copy Public Key to Clipboard")
+        .valign(Align::Center)
+        .vexpand(false)
+        .build();
+
+    row.add_suffix(&copy_button);
+    row
+}
+
+
+fn label_hint() -> Label {
+    Label::builder()
+        .label("Copy this key to <a href='https://github.com/settings/keys'>github.com/settings/keys</a>, then press <b>Sync</b>.")
+        // .css_classes(["dimmed", "monospace"])
+        .hexpand(true)
+        .use_markup(true)
+        .margin_bottom(24) // TODO: Use separator
+        .halign(Align::Start)
+        .ellipsize(EllipsizeMode::End)
+        .build()
 }
