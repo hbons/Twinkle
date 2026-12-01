@@ -50,6 +50,7 @@ pub fn show_setup_dialog(parent: &Window) {
 
     group2.add(&row_remote_url());
     group2.add(&row_trust());
+    group2.add(&row_fingerprint());
 
     group3.add(&row_public_key());
 
@@ -104,7 +105,7 @@ fn row_local_folder() -> ActionRow {
 fn row_remote_url() -> EntryRow {
     let row = EntryRow::builder()
         .title("Remote Url")
-        .text("git@github.com:hbons/SparkleShare")
+        // .text("git@github.com:hbons/SparkleShare")
         .build();
 
     // let paste_button = Button::builder()
@@ -114,10 +115,10 @@ fn row_remote_url() -> EntryRow {
     //     .valign(Align::Center)
     //     .build();
 
-    let spinner = Spinner::new();
-    spinner.start();
+    // let spinner = Spinner::new();
+    // spinner.start();
 
-    row.add_suffix(&spinner);
+    // row.add_suffix(&spinner);
     row
 }
 
@@ -133,30 +134,63 @@ fn row_trust() -> ActionRow {
         .margin_end(80)
         .build();
 
-    let label = Label::builder()
-        .label("Fingerprint")
-        // .label("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
-        .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        // .css_classes(["dimmed", "monospace"])
-        .hexpand(true)
-        .halign(Align::End)
-        // .ellipsize(EllipsizeMode::End)
+    // let label = Label::builder()
+    //     .label("Fingerprint")
+    //     // .label("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+    //     .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+    //     // .css_classes(["dimmed", "monospace"])
+    //     .hexpand(true)
+    //     .halign(Align::End)
+    //     // .ellipsize(EllipsizeMode::End)
+    //     .build();
+
+    let content = ButtonContent::builder()
+        .icon_name("auth-fingerprint-symbolic")
+        .label("SHA256:+DiY3wvv…r4UvCOqU")
         .build();
 
     let button = Button::builder()
-        .icon_name("fingerprint-symbolic")
         // .icon_name("dialog-information-symbolic")
         // .icon_name("help-about-symbolic")
+        .child(&content)
+        // .use_markup(true)
         .valign(Align::Center)
         .vexpand(false)
-        .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .css_classes(["regular"])
+        .tooltip_text("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        // .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .css_classes(["regular", "monospace", "warning"])
         .build();
 
     let row = ActionRow::new();
     row.add_prefix(&checkbox);
-    row.add_suffix(&label);
-    row.add_suffix(&button);
+    // row.add_suffix(&label);
+    // row.add_suffix(&button);
+    row
+}
+
+
+fn row_fingerprint() -> ActionRow {
+    let content = ButtonContent::builder()
+        .icon_name("auth-fingerprint-symbolic")
+        // .label("SHA256:+DiY3wvv…r4UvCOqU")
+        .label("+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        .build();
+
+    let button = Button::builder()
+        // .icon_name("dialog-information-symbolic")
+        // .icon_name("help-about-symbolic")
+        .child(&content)
+        // .use_markup(true)
+        .valign(Align::Center)
+        .vexpand(false)
+        .tooltip_text("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        // .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .css_classes(["regular", "monospace", "success"])
+        .build();
+
+    let row = ActionRow::new();
+    // row.add_suffix(&label);
+    row.add_prefix(&button);
     row
 }
 
@@ -165,7 +199,7 @@ fn row_public_key() -> ActionRow {
     let row = ActionRow::builder()
         .title("Public Key")
         // .subtitle("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .subtitle("ssh-ed25519 AAAAC3NzaC1l…")
+        .subtitle("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB…")
         // .css_classes(["monospace"])
         // TODO: Placeholder: Anonymous
         .build();
@@ -190,13 +224,15 @@ fn row_public_key() -> ActionRow {
 
 fn label_hint() -> Label {
     Label::builder()
-        .label("Copy this key to <a href='https://github.com/settings/keys'>github.com/settings/keys</a>, then press <b>Sync</b>.")
+        .label("Copy this <b>Public Key</b> to <a title='https://github.com/settings/keys' href='https://github.com/settings/keys'><b>GitHub’s settings</b></a>
+and you are ready to <b>Sync</b>")
         // .css_classes(["dimmed", "monospace"])
         .hexpand(true)
         .use_markup(true)
-        .margin_top(12) // TODO: Use separator
+        .margin_top(18) // TODO: Use separator
         .margin_bottom(24) // TODO: Use separator
         .halign(Align::Center)
+        .justify(gtk4::Justification::Center)
         .ellipsize(EllipsizeMode::End)
         .build()
 }
