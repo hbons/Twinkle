@@ -14,7 +14,7 @@ use gtk4::{
     CheckButton,
     Label,
     Orientation,
-    Spinner,
+    // Spinner,
     Window,
 };
 
@@ -50,7 +50,8 @@ pub fn show_setup_dialog(parent: &Window) {
 
     group2.add(&row_remote_url());
     group2.add(&row_trust());
-    group2.add(&row_fingerprint());
+    group2.add(&row_trusted());
+    // group2.add(&row_fingerprint());
 
     group3.add(&row_public_key());
 
@@ -105,7 +106,7 @@ fn row_local_folder() -> ActionRow {
 fn row_remote_url() -> EntryRow {
     let row = EntryRow::builder()
         .title("Remote Url")
-        // .text("git@github.com:hbons/SparkleShare")
+        .text("git@github.com:hbons/SparkleShare")
         .build();
 
     // let paste_button = Button::builder()
@@ -125,7 +126,7 @@ fn row_remote_url() -> EntryRow {
 
 fn row_trust() -> ActionRow {
     let checkbox = CheckButton::builder()
-        .label(" Trust github.com")
+        .label(" Trust code.sparkleshare.org")
         // .label(" github.com is trusted")
         // .sensitive(false)
         .active(true)
@@ -134,19 +135,10 @@ fn row_trust() -> ActionRow {
         .margin_end(80)
         .build();
 
-    // let label = Label::builder()
-    //     .label("Fingerprint")
-    //     // .label("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
-    //     .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-    //     // .css_classes(["dimmed", "monospace"])
-    //     .hexpand(true)
-    //     .halign(Align::End)
-    //     // .ellipsize(EllipsizeMode::End)
-    //     .build();
-
     let content = ButtonContent::builder()
         .icon_name("auth-fingerprint-symbolic")
-        .label("SHA256:+DiY3wvv…r4UvCOqU")
+        .label("Verify")
+        // .label("Fingerprint")
         .build();
 
     let button = Button::builder()
@@ -158,13 +150,53 @@ fn row_trust() -> ActionRow {
         .vexpand(false)
         .tooltip_text("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
         // .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .css_classes(["regular", "monospace", "warning"])
+        .css_classes(["regular"])
         .build();
 
     let row = ActionRow::new();
     row.add_prefix(&checkbox);
     // row.add_suffix(&label);
-    // row.add_suffix(&button);
+    row.add_suffix(&button);
+    row
+}
+
+
+fn row_trusted() -> ActionRow {
+    let checkbox = CheckButton::builder()
+        // .label(" Trust code.sparkleshare.org")
+        .label(" code.sparkleshare.org is trusted")
+        // .sensitive(false)
+        .can_target(false)
+        .can_focus(false)
+        .active(true)
+        .hexpand(false)
+        .css_classes(["success"])
+        // .halign(Align::Start)
+        .margin_end(80)
+        .build();
+
+    let content = ButtonContent::builder()
+        .icon_name("auth-fingerprint-symbolic")
+        // .label("Verify")
+        // .label("Fingerprint")
+        .build();
+
+    let button = Button::builder()
+        // .icon_name("dialog-information-symbolic")
+        // .icon_name("help-about-symbolic")
+        .child(&content)
+        // .use_markup(true)
+        .valign(Align::Center)
+        .vexpand(false)
+        .tooltip_text("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        // .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .css_classes(["flat"])
+        .build();
+
+    let row = ActionRow::new();
+    row.add_prefix(&checkbox);
+    // row.add_suffix(&label);
+    row.add_suffix(&button);
     row
 }
 
@@ -172,6 +204,8 @@ fn row_trust() -> ActionRow {
 fn row_fingerprint() -> ActionRow {
     let content = ButtonContent::builder()
         .icon_name("auth-fingerprint-symbolic")
+        // .label("+DiY3wvv…r4UvCOqU")
+        .can_shrink(true)
         // .label("SHA256:+DiY3wvv…r4UvCOqU")
         .label("+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
         .build();
@@ -185,12 +219,12 @@ fn row_fingerprint() -> ActionRow {
         .vexpand(false)
         .tooltip_text("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
         // .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .css_classes(["regular", "monospace", "success"])
+        .css_classes(["caption-heading"])
         .build();
 
     let row = ActionRow::new();
     // row.add_suffix(&label);
-    row.add_prefix(&button);
+    row.set_child(Some(&button));
     row
 }
 
