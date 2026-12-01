@@ -36,21 +36,22 @@ pub fn show_setup_dialog(parent: &Window) {
         .width_request(450)
         .build();
 
-    let header = HeaderBar::builder()
-        .css_classes(["flat"])
-        .build();
-
     let group = PreferencesGroup::builder()
         // .separate_rows(true)
         .build();
 
-    group.add(&row_local_folder());
-    group.add(&row_remote_url());
-    group.add(&row_trust());
-    group.add(&row_public_key());
-
     let group2 = PreferencesGroup::builder()
         .build();
+
+    let group3 = PreferencesGroup::builder()
+        .build();
+
+    group.add(&row_local_folder());
+
+    group2.add(&row_remote_url());
+    group2.add(&row_trust());
+
+    group3.add(&row_public_key());
 
     let button = Button::builder()
         .label("Sync")
@@ -60,12 +61,17 @@ pub fn show_setup_dialog(parent: &Window) {
         .hexpand(false)
         .build();
 
-    group2.add(&label_hint());
-    group2.add(&button);
+    group3.add(&label_hint());
+    group3.add(&button);
 
     let page = PreferencesPage::new();
     page.add(&group);
     page.add(&group2);
+    page.add(&group3);
+
+    let header = HeaderBar::builder()
+        .css_classes(["flat"])
+        .build();
 
     let layout = gtk4::Box::new(Orientation::Vertical, 0);
     layout.append(&header);
@@ -123,23 +129,28 @@ fn row_trust() -> ActionRow {
         // .sensitive(false)
         .active(true)
         .hexpand(false)
+        // .halign(Align::Start)
         .margin_end(80)
         .build();
 
     let label = Label::builder()
-        .label("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
+        .label("Fingerprint")
+        // .label("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
         .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .css_classes(["dimmed", "monospace"])
+        // .css_classes(["dimmed", "monospace"])
         .hexpand(true)
-        .ellipsize(EllipsizeMode::End)
+        .halign(Align::End)
+        // .ellipsize(EllipsizeMode::End)
         .build();
 
     let button = Button::builder()
-        .icon_name("help-about-symbolic")
+        .icon_name("fingerprint-symbolic")
+        // .icon_name("dialog-information-symbolic")
+        // .icon_name("help-about-symbolic")
         .valign(Align::Center)
         .vexpand(false)
         .tooltip_text("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCpNokIu3OwOogU2O00/99GGKYc84TTo62F1S7kyK7j")
-        .css_classes(["flat"])
+        .css_classes(["regular"])
         .build();
 
     let row = ActionRow::new();
@@ -183,8 +194,9 @@ fn label_hint() -> Label {
         // .css_classes(["dimmed", "monospace"])
         .hexpand(true)
         .use_markup(true)
+        .margin_top(12) // TODO: Use separator
         .margin_bottom(24) // TODO: Use separator
-        .halign(Align::Start)
+        .halign(Align::Center)
         .ellipsize(EllipsizeMode::End)
         .build()
 }
