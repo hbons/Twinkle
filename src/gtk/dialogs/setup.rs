@@ -33,7 +33,7 @@ use libadwaita::{
 pub fn show_setup_dialog(parent: &Window) {
     let dialog = Dialog::builder()
         .title("Sync Remote Repository")
-        .width_request(450)
+        // .width_request(450)
         .build();
 
     let group = PreferencesGroup::builder()
@@ -49,7 +49,7 @@ pub fn show_setup_dialog(parent: &Window) {
     group.add(&row_local_folder());
 
     group2.add(&row_remote_url());
-    group2.add(&row_trust());
+    // group2.add(&row_trust());
     group2.add(&row_trusted());
     // group2.add(&row_fingerprint());
 
@@ -86,7 +86,7 @@ pub fn show_setup_dialog(parent: &Window) {
 
 fn row_local_folder() -> ActionRow {
     let row = ActionRow::builder()
-        .title("Local Path")
+        .title("Local Folder")
         .subtitle("~/Projects/SparkleShare")
         .build();
 
@@ -94,7 +94,7 @@ fn row_local_folder() -> ActionRow {
         .icon_name("folder-symbolic")
         .valign(Align::Center)
         .vexpand(false)
-        .tooltip_text("Choose Local Path")
+        .tooltip_text("Change Local Folder…")
         .css_classes(["flat"])
         .build();
 
@@ -105,8 +105,8 @@ fn row_local_folder() -> ActionRow {
 
 fn row_remote_url() -> EntryRow {
     let row = EntryRow::builder()
-        .title("Remote Url")
-        .text("git@github.com:hbons/SparkleShare")
+        .title("Remote URL")
+        .text("ssh://")
         .build();
 
     // let paste_button = Button::builder()
@@ -184,7 +184,7 @@ fn row_trusted() -> ActionRow {
     let button = Button::builder()
         // .icon_name("dialog-information-symbolic")
         // .icon_name("help-about-symbolic")
-        .child(&content)
+        // .child(&content)
         // .use_markup(true)
         .valign(Align::Center)
         .vexpand(false)
@@ -246,7 +246,7 @@ fn row_public_key() -> ActionRow {
     let copy_button = Button::builder()
         .child(&content)
         .css_classes(["regular"])
-        .tooltip_text("Copy Public Key to Clipboard")
+        .tooltip_text("Copy Key to Clipboard")
         .valign(Align::Center)
         .vexpand(false)
         .build();

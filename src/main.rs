@@ -24,6 +24,7 @@ pub mod gui;
 pub mod log;
 pub mod runtime;
 pub mod ssh;
+pub mod ui;
 
 mod tests;
 
