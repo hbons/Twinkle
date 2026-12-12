@@ -98,6 +98,7 @@ fn row_local_folder() -> ActionRow {
         .css_classes(["flat"])
         .build();
 
+    row.add_css_class("property");
     row.add_suffix(&folder_button);
     row
 }
