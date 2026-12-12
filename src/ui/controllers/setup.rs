@@ -14,24 +14,30 @@ use crate::ssh::objects::url::SshUrl;
 pub struct SetupController {
     pub local_folder: Option<PathBuf>,
     pub remote_url: Option<SshUrl>,
+
+    pub hint: Option<String>,
 }
 
 
 impl SetupController {
-    pub fn local_folder_changed(path: String) {
-    }
+    // pub fn local_folder_changed(
+    //     model: &FolderModel,
+    //     path: String,
+    // ) {
+    //     model.update_something();
+    // }
 
 
     pub fn remote_url_changed(url: String) {
     }
 
 
-    pub fn close_clicked(&mut self) {
-        self.local_folder = None;
-        self.remote_url = None;
+    pub fn sync_clicked() {
     }
 
 
-    pub fn sync_clicked() {
+    pub fn close_clicked(&mut self) {
+        self.local_folder = None;
+        self.remote_url = None;
     }
 }

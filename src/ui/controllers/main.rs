@@ -7,11 +7,14 @@
 //   ～ Lovingly Handcrafted Code ～
 
 
+use crate::ui::controllers::setup::SetupController;
 use crate::ui::models::folder::FolderModel;
 
 
 pub struct MainController {
     pub folders: Vec<FolderModel>,
+
+    pub setup_controller: SetupController,
 }
 
 

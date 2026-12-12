@@ -27,7 +27,7 @@ impl KeySize {
         match key_type {
             KeyType::ED25519 => KeySize::Bits256,
             KeyType::RSA     => KeySize::Bits4096,
-            KeyType::ECDSA   => KeySize::Bits256,
+            KeyType::ECDSA   => KeySize::Bits384,
         }
     }
 }

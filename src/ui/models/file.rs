@@ -8,6 +8,8 @@
 
 
 use std::path::PathBuf;
+
+use crate::ui::models::file_version::FileVersionModel;
 use super::state::StateModel;
 
 
@@ -19,7 +21,8 @@ pub struct FileModel {
     pub mime_type: String,
     pub size: usize,
     pub lfs: bool,
-    pub version: usize,
+
+    pub versions: Vec<FileVersionModel>,
 
     pub pinned: bool,
     pub ignored: bool,
