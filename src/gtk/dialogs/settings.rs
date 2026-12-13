@@ -391,7 +391,7 @@ fn row_author(settings: &Settings) -> ActionRow {
 fn row_author_add(settings: &Settings) -> ButtonRow {
     let row = ButtonRow::builder()
         .start_icon_name("list-add")
-        .title("Add Identity…")
+        .title("New Identity…")
         // .css_classes(["flat"])
         // .subtitle("Keep syncing after closing the app")
         // .active(true)
