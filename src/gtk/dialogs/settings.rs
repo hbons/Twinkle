@@ -30,6 +30,7 @@ use libadwaita::prelude::*;
 use libadwaita::{
     ActionRow,
     Avatar,
+    ButtonContent,
     ButtonRow,
     EntryRow,
     PreferencesDialog,
@@ -39,7 +40,7 @@ use libadwaita::{
     SwitchRow,
 };
 
-use super::avatar;
+// use super::avatar;
 
 
 pub const K_AUTHOR_AVATAR: &str = "author-avatar";
@@ -55,7 +56,7 @@ pub const AVATAR_SPACING: i32 = 24;
 pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
     let page = PreferencesPage::builder()
         .title("Repository")
-        .icon_name("org.gnome.Settings-system-symbolic")
+        .icon_name("network-server")
         .build();
 
     // page.add(&group_author(parent, settings));
@@ -64,8 +65,19 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
     page.add(&group_deactivate(settings));
     // page.add(&group_polling_interval(settings));
 
+
+    let page2 = PreferencesPage::builder()
+        .title("Author")
+        .icon_name("face-smile")
+        .build();
+
+    page2.add(&group_author(settings));
+    // page2.add(&group_host_key(settings));
+    page2.add(&group_keys(settings));
+
     let preferences = PreferencesDialog::new();
     preferences.add(&page);
+    preferences.add(&page2);
     preferences.present(Some(parent));
 }
 
@@ -75,7 +87,7 @@ fn group_sync(settings: &Settings) -> PreferencesGroup {
         // .title("Sync")
         .build();
 
-    group.add(&row_url(settings));
+    group.add(&row_address(settings));
     group.add(&row_folder(settings));
     group
 }
@@ -91,13 +103,143 @@ fn group_deactivate(settings: &Settings) -> PreferencesGroup {
 }
 
 
+fn group_author(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        // .title("Sync")
+        .build();
 
-
-fn group_polling_interval(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::new();
-
-    group.add(&row_polling_interval(settings));
+    group.add(&row_author(settings)); // TODO: user preferences including avatar
+    // group.add(&row_author(settings));
+    group.add(&row_author_add(settings));
     group
+}
+
+
+fn group_host_key(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        .build();
+
+    group.add(&row_host_key(settings));
+    // group.add(&row_public_key(settings));
+    // group.add(&row_private_key(settings));
+    group
+}
+
+fn group_keys(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        .title("SSH Keys (ED25519)")
+        // .title("SSH Keys")
+        .build();
+
+
+    // group.add(&row_host_key(settings));
+    group.add(&row_public_key(settings));
+    group.add(&row_private_key(settings));
+    group
+}
+
+
+fn row_host_key(settings: &Settings) -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Host Key")
+        .subtitle("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        // .sensitive(false)
+        .build();
+
+
+    let pill = Button::builder()
+        .label("Trusted")
+        .css_classes(["pill", "success", "caption-heading"])
+        .valign(Align::Center)
+        .vexpand(false)
+        .build();
+
+    let content = ButtonContent::builder()
+        .icon_name("edit-copy")
+        .label("Copy")
+        .tooltip_text("Copy to Clipboard")
+        .build();
+
+    let button = Button::builder()
+        .css_classes(["flat"])
+        .child(&content)
+        .build();
+
+    row.add_suffix(&pill);
+
+    // row.add_css_class("property");
+    row
+}
+
+
+fn row_private_key(settings: &Settings) -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Private Key")
+        // .subtitle("Stored in Secrets")
+        .build();
+
+
+    let pill = Button::builder()
+        .label("Stored in Secrets")
+        .css_classes(["pill", "success", "caption-heading"])
+        .valign(Align::Center)
+        .vexpand(false)
+        .build();
+    let button = Button::builder()
+        .icon_name("dialog-password")
+        .valign(Align::Center)
+        .vexpand(false)
+        // .tooltip_text("Change Local Folder…")
+        .css_classes(["flat"])
+        .build();
+
+    row.add_prefix(&button);
+    row.add_suffix(&pill);
+    row
+}
+
+
+fn row_public_key(settings: &Settings) -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Public Key")
+        .subtitle("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        .build();
+
+    let content = ButtonContent::builder()
+        .icon_name("edit-copy")
+        .label("Copy")
+        .tooltip_text("Copy to Clipboard")
+        .build();
+
+    let button = Button::builder()
+        .valign(Align::Center)
+        .css_classes(["flat"])
+        .vexpand(false)
+        .child(&content)
+        .build();
+
+    // row.add_suffix(&button);
+
+
+    let pill = Button::builder()
+        .label("Added to github.com")
+        .css_classes(["pill", "success", "caption-heading"])
+        .valign(Align::Center)
+        .vexpand(false)
+        .build();
+
+    row.add_suffix(&pill);
+    let button = Button::builder()
+        .icon_name("dialog-password")
+        .valign(Align::Center)
+        .vexpand(false)
+        // .tooltip_text("Change Local Folder…")
+        .css_classes(["flat"])
+        .build();
+
+    row.add_prefix(&button);
+    // row.add_css_class("property");
+    row
 }
 
 
@@ -110,22 +252,22 @@ fn group_lfs(settings: &Settings) -> PreferencesGroup {
 }
 
 
-fn row_url(settings: &Settings) -> ActionRow {
+fn row_address(settings: &Settings) -> ActionRow {
     let row = ActionRow::builder()
-        .title("Remote Repository")
+        .title("Remote Address")
         .subtitle("git@github.com:hbons/Project")
         // .sensitive(false)
         .build();
 
-    let folder_button = Button::builder()
-        .icon_name("folder-symbolic")
+    let button = Button::builder()
+        .icon_name("network-server")
         .valign(Align::Center)
         .vexpand(false)
         // .tooltip_text("Change Local Folder…")
         .css_classes(["flat"])
         .build();
 
-    row.add_prefix(&folder_button);
+    row.add_prefix(&button);
     row.add_css_class("property");
     row
 }
@@ -138,7 +280,7 @@ fn row_folder(settings: &Settings) -> ActionRow {
         // .sensitive(false)
         .build();
 
-    let folder_button = Button::builder()
+    let button = Button::builder()
         .icon_name("folder-symbolic")
         .valign(Align::Center)
         .vexpand(false)
@@ -146,7 +288,7 @@ fn row_folder(settings: &Settings) -> ActionRow {
         .css_classes(["flat"])
         .build();
 
-    row.add_prefix(&folder_button);
+    row.add_prefix(&button);
     row.add_css_class("property");
     row
 }
@@ -217,60 +359,53 @@ fn row_deactivate(settings: &Settings) -> ButtonRow {
 }
 
 
-fn row_sync_in_background(settings: &Settings) -> SwitchRow {
-    let switch = SwitchRow::builder()
-        .title("Sync in Background")
-        .subtitle("Keep syncing after closing the app")
+
+fn row_author(settings: &Settings) -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Hylke Bons")
+        .subtitle("hello@planetpeanut.studio")
+        // .sensitive(false)
         .build();
 
-    settings.bind(
-        K_SYNC_IN_BACKGROUND,
-        &switch,
-        "active"
-    ).build();
+    let avatar = Avatar::builder()
+        // .icon_name("folder-symbolic")
+        .valign(Align::Center)
+        .vexpand(false)
+        .size(32)
 
-    switch
+        // .tooltip_text("Change Local Folder…")
+        .css_classes(["flat"])
+        .build();
+
+    let label = Label::builder()
+        .label("From Preferences")
+        .build();
+
+    row.add_prefix(&avatar);
+    row.add_suffix(&label);
+    // row.add_css_class("property");
+    row
 }
 
 
-fn row_sync_on_startup(settings: &Settings) -> SwitchRow {
-    let switch = SwitchRow::builder()
-        .title("Sync on Startup")
-        .subtitle("On startup run the app in the background")
+fn row_author_add(settings: &Settings) -> ButtonRow {
+    let row = ButtonRow::builder()
+        .start_icon_name("list-add")
+        .title("Add Identity…")
+        // .css_classes(["flat"])
+        // .subtitle("Keep syncing after closing the app")
+        // .active(true)
         .build();
 
-    settings.bind(
-        K_SYNC_ON_STARTUP,
-        &switch,
-        "active"
-    ).build();
-
-    switch
-}
+    row.add_css_class("flat");
 
 
-fn row_polling_interval(settings: &Settings) -> SpinRow {
-    let adjustment = Adjustment::builder()
-        .lower(30.0)
-        .upper(3600.0)
-        .step_increment(10.0)
-        .build();
 
-    let spin = SpinRow::builder()
-        .title("Polling Interval")
-        .subtitle("How often to check for remote changes")
-        .adjustment(&adjustment)
-        .build();
+    // settings.bind(
+    //     K_SYNC_IN_BACKGROUND,
+    //     &switch,
+    //     "active"
+    // ).build();
 
-    settings.bind(
-        K_POLLING_INTERVAL,
-        &spin,
-        "value"
-    ).build();
-
-    let unit = Label::new(Some("sec."));
-    unit.add_css_class("dimmed");
-
-    spin.add_suffix(&unit);
-    spin
+    row
 }
