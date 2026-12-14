@@ -8,21 +8,15 @@
 
 
 use gio::{
-    File,
+    // File,
     Settings,
 };
 
 use gtk4::{
-    gdk::Texture,
-    gdk::BUTTON_PRIMARY,
-    gdk::BUTTON_SECONDARY,
+    // gdk::Texture,
     Adjustment,
     Align,
     Button,
-    GestureClick,
-    Label,
-    ListBox,
-    Orientation,
     Window,
 };
 
@@ -32,7 +26,7 @@ use libadwaita::{
     Avatar,
     ButtonContent,
     ButtonRow,
-    EntryRow,
+    ExpanderRow,
     PreferencesDialog,
     PreferencesGroup,
     PreferencesPage,
@@ -115,11 +109,11 @@ fn group_author(settings: &Settings) -> PreferencesGroup {
 }
 
 
-fn group_host_key(settings: &Settings) -> PreferencesGroup {
+fn group_host_key(_settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::builder()
         .build();
 
-    group.add(&row_host_key(settings));
+    // group.add(&row_host_key(settings));
     // group.add(&row_public_key(settings));
     // group.add(&row_private_key(settings));
     group
@@ -127,7 +121,7 @@ fn group_host_key(settings: &Settings) -> PreferencesGroup {
 
 fn group_keys(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::builder()
-        .title("SSH Keys (ED25519)")
+        .title("SSH Keys")
         // .title("SSH Keys")
         .build();
 
@@ -136,110 +130,6 @@ fn group_keys(settings: &Settings) -> PreferencesGroup {
     group.add(&row_public_key(settings));
     group.add(&row_private_key(settings));
     group
-}
-
-
-fn row_host_key(settings: &Settings) -> ActionRow {
-    let row = ActionRow::builder()
-        .title("Host Key")
-        .subtitle("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
-        // .sensitive(false)
-        .build();
-
-
-    let pill = Button::builder()
-        .label("Trusted")
-        .css_classes(["pill", "success", "caption-heading"])
-        .valign(Align::Center)
-        .vexpand(false)
-        .build();
-
-    let content = ButtonContent::builder()
-        .icon_name("edit-copy")
-        .label("Copy")
-        .tooltip_text("Copy to Clipboard")
-        .build();
-
-    let button = Button::builder()
-        .css_classes(["flat"])
-        .child(&content)
-        .build();
-
-    row.add_suffix(&pill);
-
-    // row.add_css_class("property");
-    row
-}
-
-
-fn row_private_key(settings: &Settings) -> ActionRow {
-    let row = ActionRow::builder()
-        .title("Private Key")
-        // .subtitle("Stored in Secrets")
-        .build();
-
-
-    let pill = Button::builder()
-        .label("Stored in Secrets")
-        .css_classes(["pill", "success", "caption-heading"])
-        .valign(Align::Center)
-        .vexpand(false)
-        .build();
-    let button = Button::builder()
-        .icon_name("dialog-password")
-        .valign(Align::Center)
-        .vexpand(false)
-        // .tooltip_text("Change Local Folder…")
-        .css_classes(["flat"])
-        .build();
-
-    row.add_prefix(&button);
-    row.add_suffix(&pill);
-    row
-}
-
-
-fn row_public_key(settings: &Settings) -> ActionRow {
-    let row = ActionRow::builder()
-        .title("Public Key")
-        .subtitle("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
-        .build();
-
-    let content = ButtonContent::builder()
-        .icon_name("edit-copy")
-        .label("Copy")
-        .tooltip_text("Copy to Clipboard")
-        .build();
-
-    let button = Button::builder()
-        .valign(Align::Center)
-        .css_classes(["flat"])
-        .vexpand(false)
-        .child(&content)
-        .build();
-
-    // row.add_suffix(&button);
-
-
-    let pill = Button::builder()
-        .label("Added to github.com")
-        .css_classes(["pill", "success", "caption-heading"])
-        .valign(Align::Center)
-        .vexpand(false)
-        .build();
-
-    row.add_suffix(&pill);
-    let button = Button::builder()
-        .icon_name("dialog-password")
-        .valign(Align::Center)
-        .vexpand(false)
-        // .tooltip_text("Change Local Folder…")
-        .css_classes(["flat"])
-        .build();
-
-    row.add_prefix(&button);
-    // row.add_css_class("property");
-    row
 }
 
 
@@ -252,7 +142,7 @@ fn group_lfs(settings: &Settings) -> PreferencesGroup {
 }
 
 
-fn row_address(settings: &Settings) -> ActionRow {
+fn row_address(_settings: &Settings) -> ActionRow {
     let row = ActionRow::builder()
         .title("Remote Address")
         .subtitle("git@github.com:hbons/Project")
@@ -267,13 +157,25 @@ fn row_address(settings: &Settings) -> ActionRow {
         .css_classes(["flat"])
         .build();
 
+    let button2 = Button::builder()
+        .icon_name("dialog-password")
+        .valign(Align::Center)
+        .vexpand(false)
+        .tooltip_text("Host Key: SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        .css_classes(["flat"])
+        .build();
+
     row.add_prefix(&button);
+
+    row.add_suffix(&button2);
+
+
     row.add_css_class("property");
     row
 }
 
 
-fn row_folder(settings: &Settings) -> ActionRow {
+fn row_folder(_settings: &Settings) -> ActionRow {
     let row = ActionRow::builder()
         .title("Local Folder")
         .subtitle("~/Projects/SparkleShare/Project")
@@ -294,24 +196,18 @@ fn row_folder(settings: &Settings) -> ActionRow {
 }
 
 
-fn row_lfs(settings: &Settings) -> SwitchRow {
+fn row_lfs(_settings: &Settings) -> SwitchRow {
     let switch = SwitchRow::builder()
         .title("Large File Storage")
         .subtitle("Track files using Git LFS")
         .active(true)
         .build();
 
-    // settings.bind(
-    //     K_SYNC_IN_BACKGROUND,
-    //     &switch,
-    //     "active"
-    // ).build();
-
     switch
 }
 
 
-fn row_lfs_threshold(settings: &Settings) -> SpinRow {
+fn row_lfs_threshold(_settings: &Settings) -> SpinRow {
     let adjustment = Adjustment::builder()
         .lower(0.1)
         .upper(128.0)
@@ -325,12 +221,6 @@ fn row_lfs_threshold(settings: &Settings) -> SpinRow {
         .adjustment(&adjustment)
         .build();
 
-    // settings.bind(
-    //     K_POLLING_INTERVAL,
-    //     &spin,
-    //     "value"
-    // ).build();
-
     // let unit = Label::new(Some("MB"));
     // unit.add_css_class("dimmed");
 
@@ -339,73 +229,130 @@ fn row_lfs_threshold(settings: &Settings) -> SpinRow {
 }
 
 
-fn row_deactivate(settings: &Settings) -> ButtonRow {
+fn row_deactivate(_settings: &Settings) -> ButtonRow {
     let row = ButtonRow::builder()
         .title("Deactivate Sync")
-        // .css_classes([])
-        // .subtitle("Keep syncing after closing the app")
-        // .active(true)
         .build();
 
     row.add_css_class("destructive-action");
+    row
+}
 
-    // settings.bind(
-    //     K_SYNC_IN_BACKGROUND,
-    //     &switch,
-    //     "active"
-    // ).build();
 
+fn row_author(_settings: &Settings) -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Hylke Bons")
+        .subtitle("hello@planetpeanut.studio")
+        .build();
+
+    let avatar = Avatar::builder()
+        .valign(Align::Center)
+        .vexpand(false)
+        .size(32)
+        .css_classes(["flat"])
+        .build();
+
+    let button = Button::builder()
+        .label("Preferences")
+        .valign(Align::Center)
+        .vexpand(false)
+        .build();
+
+    row.add_prefix(&avatar);
+    row.add_suffix(&button);
+    row
+}
+
+
+fn row_author_add(_settings: &Settings) -> ButtonRow {
+    let row = ButtonRow::builder()
+        .start_icon_name("list-add")
+        .title("New Identity…")
+        .sensitive(false)
+        .build();
+
+    row.add_css_class("flat");
     row
 }
 
 
 
-fn row_author(settings: &Settings) -> ActionRow {
-    let row = ActionRow::builder()
-        .title("Hylke Bons")
-        .subtitle("hello@planetpeanut.studio")
-        // .sensitive(false)
+fn row_private_key(_settings: &Settings) -> ExpanderRow {
+    let row = ExpanderRow::builder()
+        .title("Private Key")
+        .subtitle("Keep it secret, keep it safe")
         .build();
 
-    let avatar = Avatar::builder()
-        // .icon_name("folder-symbolic")
+    let icon = Button::builder()
+        .icon_name("dialog-password")
         .valign(Align::Center)
         .vexpand(false)
-        .size(32)
+        .css_classes(["flat"])
+        .build();
 
+
+    let button = ButtonContent::builder()
+        .icon_name("object-select-symbolic")
+        .label("Stored Securely")
+        .build();
+
+    let button = Button::builder()
+        .css_classes(["success"])
+        .valign(Align::Center)
+        .vexpand(false)
+        .child(&button)
+        .build();
+
+    row.add_suffix(&button);
+
+    row.add_prefix(&icon);
+    row
+}
+
+
+fn row_public_key(_settings: &Settings) -> ExpanderRow {
+    let row = ExpanderRow::builder() // TODO: make this an expander row
+        .title("Public Key")
+        .subtitle("Copy this key to the host")
+        // .subtitle("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+        .build();
+
+    let content = ButtonContent::builder()
+        .icon_name("edit-copy")
+        .label("Copy")
+        .tooltip_text("Copy to Clipboard")
+        .build();
+
+    // let button = Button::builder()
+    //     .valign(Align::Center)
+    //     .css_classes(["flat"])
+    //     .vexpand(false)
+    //     .child(&content)
+    //     .build();
+
+    let button = ButtonContent::builder()
+        .icon_name("object-select-symbolic")
+        .label("Copied to github.com")
+        .build();
+
+    let button = Button::builder()
+        .css_classes(["success"])
+        .valign(Align::Center)
+        .vexpand(false)
+        .child(&button)
+        .build();
+
+    row.add_suffix(&button);
+
+    let button = Button::builder()
+        .icon_name("dialog-password")
+        .valign(Align::Center)
+        .vexpand(false)
         // .tooltip_text("Change Local Folder…")
         .css_classes(["flat"])
         .build();
 
-    let label = Label::builder()
-        .label("From Preferences")
-        .build();
-
-    row.add_prefix(&avatar);
-    row.add_suffix(&label);
+    row.add_prefix(&button);
     // row.add_css_class("property");
-    row
-}
-
-
-fn row_author_add(settings: &Settings) -> ButtonRow {
-    let row = ButtonRow::builder()
-        .start_icon_name("list-add")
-        .title("New Identity…")
-        // .css_classes(["flat"])
-        // .subtitle("Keep syncing after closing the app")
-        // .active(true)
-        .build();
-
-    row.add_css_class("flat");
-
-
-
-    // settings.bind(
-    //     K_SYNC_IN_BACKGROUND,
-    //     &switch,
-    //     "active"
-    // ).build();
-
     row
 }
