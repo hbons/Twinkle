@@ -34,6 +34,8 @@ use libadwaita::{
     SwitchRow,
 };
 
+use crate::ssh::keys::fingerprint;
+
 // use super::avatar;
 
 
@@ -125,6 +127,7 @@ fn group_keys(settings: &Settings) -> PreferencesGroup {
         // .title("SSH Keys")
         .build();
 
+    // group.set_separate_rows(true);
 
     // group.add(&row_host_key(settings));
     group.add(&row_public_key(settings));
@@ -142,8 +145,8 @@ fn group_lfs(settings: &Settings) -> PreferencesGroup {
 }
 
 
-fn row_address(_settings: &Settings) -> ActionRow {
-    let row = ActionRow::builder()
+fn row_address(_settings: &Settings) -> ExpanderRow {
+    let row = ExpanderRow::builder()
         .title("Remote Address")
         .subtitle("git@github.com:hbons/Project")
         // .sensitive(false)
@@ -157,18 +160,20 @@ fn row_address(_settings: &Settings) -> ActionRow {
         .css_classes(["flat"])
         .build();
 
-    let button2 = Button::builder()
-        .icon_name("dialog-password")
-        .valign(Align::Center)
-        .vexpand(false)
-        .tooltip_text("Host Key: SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
-        .css_classes(["flat"])
-        .build();
+    // let button2 = Button::builder()
+    //     .icon_name("dialog-password")
+    //     .valign(Align::Center)
+    //     .vexpand(false)
+    //     .tooltip_text("Host Key: SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
+    //     .css_classes(["flat"])
+    //     .build();
 
     row.add_prefix(&button);
+    // row.add_suffix(&button2);
 
-    row.add_suffix(&button2);
-
+    row.add_row(
+        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", Some("Fingerprint (ED25519)"))
+    );
 
     row.add_css_class("property");
     row
@@ -183,7 +188,7 @@ fn row_folder(_settings: &Settings) -> ActionRow {
         .build();
 
     let button = Button::builder()
-        .icon_name("folder-symbolic")
+        .icon_name("folder-symbolic") // TODO: open folder on clicl
         .valign(Align::Center)
         .vexpand(false)
         // .tooltip_text("Change Local Folder…")
@@ -196,7 +201,7 @@ fn row_folder(_settings: &Settings) -> ActionRow {
 }
 
 
-fn row_lfs(_settings: &Settings) -> SwitchRow {
+fn row_lfs(_settings: &Settings) -> SwitchRow { // TODO: expanderrow
     let switch = SwitchRow::builder()
         .title("Large File Storage")
         .subtitle("Track files using Git LFS")
@@ -306,6 +311,25 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
     row.add_suffix(&button);
 
     row.add_prefix(&icon);
+
+
+    row.add_row(
+        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None)
+    );
+
+    row
+}
+
+
+fn row_fingerprint(fingerprint: &str, title: Option<&str>) -> ActionRow {
+    let row = ActionRow::builder()
+        .title(title.unwrap_or("Fingerprint"))
+        .subtitle(fingerprint)
+        // .subtitle_selectable(true)
+        .build();
+
+    row.add_css_class("monospace");
+    row.add_css_class("property");
     row
 }
 
@@ -353,6 +377,11 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
         .build();
 
     row.add_prefix(&button);
-    // row.add_css_class("property");
+
+
+    row.add_row(
+        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None)
+    );
+
     row
 }
