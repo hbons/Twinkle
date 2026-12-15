@@ -8,12 +8,12 @@
 
 
 use gio::{
-    // File,
+    File,
     Settings,
 };
 
 use gtk4::{
-    // gdk::Texture,
+    gdk::Texture,
     Adjustment,
     Align,
     Button,
@@ -36,16 +36,6 @@ use libadwaita::{
 };
 
 // use super::avatar;
-
-
-pub const K_AUTHOR_AVATAR: &str = "author-avatar";
-pub const K_AUTHOR_NAME: &str = "author-name";
-pub const K_AUTHOR_EMAIL: &str = "author-email";
-pub const K_POLLING_INTERVAL: &str = "polling-interval";
-pub const K_SYNC_IN_BACKGROUND: &str = "sync-in-background";
-pub const K_SYNC_ON_STARTUP: &str = "sync-on-startup";
-
-pub const AVATAR_SPACING: i32 = 24;
 
 
 pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
@@ -125,7 +115,7 @@ fn group_sign_commits(settings: &Settings) -> PreferencesGroup {
 fn row_sign_commits(settings: &Settings) -> SwitchRow {
     let switch = SwitchRow::builder()
         .title("Sign Commits")
-        .subtitle("Allow others to verify your changes")
+        .subtitle("Let others verify you are the author")
         .active(true)
         .build();
 
@@ -280,18 +270,43 @@ fn row_deactivate(_settings: &Settings) -> ButtonRow {
 }
 
 
-fn row_author(_settings: &Settings) -> ActionRow {
+
+use super::preferences::{
+    K_AUTHOR_NAME,
+    K_AUTHOR_EMAIL,
+    K_AUTHOR_AVATAR,
+};
+
+fn row_author(settings: &Settings) -> ActionRow {
+    let name = settings.string(K_AUTHOR_NAME).to_string();
+    let email = settings.string(K_AUTHOR_EMAIL).to_string();
+
     let row = ActionRow::builder()
-        .title("Hylke Bons")
-        .subtitle("hello@planetpeanut.studio")
+        .title(&name)
+        .subtitle(&email)
         .build();
+
 
     let avatar = Avatar::builder()
         .valign(Align::Center)
         .vexpand(false)
+        .text(&name)
+        .show_initials(true)
         .size(32)
         .css_classes(["flat"])
         .build();
+
+    let file = File::for_uri(
+        &settings.string(K_AUTHOR_AVATAR)
+    );
+
+    match Texture::from_file(&file) {
+        Ok(texture) => avatar.set_custom_image(Some(&texture)),
+        Err(e) => {
+            avatar.set_custom_image(None::<Texture>.as_ref());
+            eprintln!("Could not load avatar image: {e}")
+        },
+    };
 
     let button = Button::builder()
         .label("Preferences")
@@ -400,21 +415,21 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
     //     .child(&content)
     //     .build();
 
-    let button = ButtonContent::builder()
+    let badge = ButtonContent::builder()
         .icon_name("object-select-symbolic")
         .label("Copied to github.com")
         .build();
 
-    let button = Button::builder()
+    let badge = Button::builder()
         .css_classes(["success"])
         .valign(Align::Center)
         .vexpand(false)
-        .child(&button)
+        .child(&badge)
         .build();
 
-    row.add_suffix(&button);
 
-    let button = Button::builder()
+
+    let icon = Button::builder()
         .icon_name("dialog-password")
         .valign(Align::Center)
         .vexpand(false)
@@ -422,8 +437,8 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
         .css_classes(["flat"])
         .build();
 
-    row.add_prefix(&button);
-
+    row.add_prefix(&icon);
+    row.add_suffix(&badge);
 
     row.add_row(
         &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
