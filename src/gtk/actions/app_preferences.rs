@@ -18,13 +18,15 @@ pub fn preferences_action(app: &Application) -> SimpleAction {
     app.set_accels_for_action("app.preferences", &["<Primary>comma"]);
 
     let action = SimpleAction::new("preferences", None);
-    let app_handle = app.clone();
+    let app = app.clone();
 
     action.connect_activate(move |_, _| {
-        if let Some(active_window) = app_handle.active_window() {
-            let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
-            show_preferences_dialog(&active_window, &settings);
-        }
+        let Some(active_window) = app.active_window() else {
+            return;
+        };
+
+        let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
+        show_preferences_dialog(&active_window, &settings);
     });
 
     action

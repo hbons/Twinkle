@@ -108,6 +108,7 @@ fn row_remote_url() -> EntryRow {
     let row = EntryRow::builder()
         .title("Remote URL")
         .text("ssh://")
+        .show_apply_button(true)
         .build();
 
     // let paste_button = Button::builder()

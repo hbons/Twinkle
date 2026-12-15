@@ -161,6 +161,7 @@ pub fn avatar(settings: &Settings) -> Avatar {
 fn row_name(settings: &Settings) -> EntryRow {
     let entry = EntryRow::builder()
         .title("Name")
+        .enable_emoji_completion(true)
         // TODO: Placeholder: Anonymous
         .build();
 

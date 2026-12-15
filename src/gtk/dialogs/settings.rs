@@ -17,6 +17,7 @@ use gtk4::{
     Adjustment,
     Align,
     Button,
+    Switch,
     Window,
 };
 
@@ -33,8 +34,6 @@ use libadwaita::{
     SpinRow,
     SwitchRow,
 };
-
-use crate::ssh::keys::fingerprint;
 
 // use super::avatar;
 
@@ -70,6 +69,7 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
     page2.add(&group_author(settings));
     // page2.add(&group_host_key(settings));
     page2.add(&group_keys(settings));
+    page2.add(&group_sign_commits(settings));
 
     let preferences = PreferencesDialog::new();
     preferences.add(&page);
@@ -111,6 +111,29 @@ fn group_author(settings: &Settings) -> PreferencesGroup {
 }
 
 
+
+fn group_sign_commits(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        // .title("Sync")
+        .build();
+
+    group.add(&row_sign_commits(settings));
+    group
+}
+
+
+fn row_sign_commits(settings: &Settings) -> SwitchRow {
+    let switch = SwitchRow::builder()
+        .title("Sign Commits")
+        .subtitle("Allow others to verify your changes")
+        .active(true)
+        .build();
+
+    switch
+}
+
+
+
 fn group_host_key(_settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::builder()
         .build();
@@ -135,12 +158,12 @@ fn group_keys(settings: &Settings) -> PreferencesGroup {
     group
 }
 
-
 fn group_lfs(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::new();
 
-    group.add(&row_lfs(settings));
-    group.add(&row_lfs_threshold(settings));
+    let row_lfs = row_lfs(settings);
+    group.add(&row_lfs);
+    group.add(&row_lfs_threshold(settings, &row_lfs));
     group
 }
 
@@ -172,7 +195,11 @@ fn row_address(_settings: &Settings) -> ExpanderRow {
     // row.add_suffix(&button2);
 
     row.add_row(
-        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", Some("Fingerprint (ED25519)"))
+        &row_fingerprint(
+            &"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
+            Some("Fingerprint (ED25519)"),
+            true,
+        )
     );
 
     row.add_css_class("property");
@@ -201,35 +228,44 @@ fn row_folder(_settings: &Settings) -> ActionRow {
 }
 
 
-fn row_lfs(_settings: &Settings) -> SwitchRow { // TODO: expanderrow
-    let switch = SwitchRow::builder()
-        .title("Large File Storage")
-        .subtitle("Track files using Git LFS")
+fn row_lfs(_settings: &Settings) -> ExpanderRow {
+    let switch = Switch::builder()
+        .valign(Align::Center)
+        .vexpand(false)
         .active(true)
         .build();
 
-    switch
+    let row = ExpanderRow::builder()
+        .title("Large File Storage")
+        .subtitle("Track files using Git LFS")
+        .build();
+
+    row.add_suffix(&switch);
+    row
 }
 
 
-fn row_lfs_threshold(_settings: &Settings) -> SpinRow {
+fn row_lfs_threshold(_settings: &Settings, parent: &ExpanderRow) -> SpinRow {
     let adjustment = Adjustment::builder()
-        .lower(0.1)
-        .upper(128.0)
-        .step_increment(0.1)
-        .value(3.0)
+        .step_increment(1.0)
+        .value(1.0)
         .build();
 
     let spin = SpinRow::builder()
         .title("Size Threshold")
         .subtitle("Track files larger than this using LFS")
         .adjustment(&adjustment)
+        .numeric(true)
+        .digits(2)
+        // .value(1.0)
         .build();
 
+    spin.set_range(0.0, 32.0);
     // let unit = Label::new(Some("MB"));
     // unit.add_css_class("dimmed");
 
     // spin.add_suffix(&unit);
+    parent.add_row(&spin);
     spin
 }
 
@@ -272,7 +308,7 @@ fn row_author(_settings: &Settings) -> ActionRow {
 fn row_author_add(_settings: &Settings) -> ButtonRow {
     let row = ButtonRow::builder()
         .start_icon_name("list-add")
-        .title("New Identity…")
+        .title("New Identity")
         .sensitive(false)
         .build();
 
@@ -295,7 +331,6 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
         .css_classes(["flat"])
         .build();
 
-
     let button = ButtonContent::builder()
         .icon_name("object-select-symbolic")
         .label("Stored Securely")
@@ -314,19 +349,30 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
 
 
     row.add_row(
-        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None)
+        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
     );
 
     row
 }
 
 
-fn row_fingerprint(fingerprint: &str, title: Option<&str>) -> ActionRow {
+fn row_fingerprint(fingerprint: &str, title: Option<&str>, icon: bool) -> ActionRow {
     let row = ActionRow::builder()
-        .title(title.unwrap_or("Fingerprint"))
+        .title(title.unwrap_or("Fingerprint: ED25519"))
         .subtitle(fingerprint)
         // .subtitle_selectable(true)
         .build();
+
+    if icon {
+        let icon = Button::builder()
+            .icon_name("dialog-password")
+            .valign(Align::Center)
+            .vexpand(false)
+            .css_classes(["flat"])
+            .build();
+
+        row.add_prefix(&icon);
+    }
 
     row.add_css_class("monospace");
     row.add_css_class("property");
@@ -380,7 +426,7 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
 
 
     row.add_row(
-        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None)
+        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
     );
 
     row

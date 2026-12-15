@@ -18,13 +18,15 @@ pub fn settings_action(app: &Application) -> SimpleAction {
     app.set_accels_for_action("app.settings", &["<Primary>period"]);
 
     let action = SimpleAction::new("settings", None);
-    let app_handle = app.clone();
+    let app = app.clone();
 
     action.connect_activate(move |_, _| {
-        if let Some(active_window) = app_handle.active_window() {
-            let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
-            show_settings_dialog(&active_window, &settings);
-        }
+        let Some(active_window) = app.active_window() else {
+            return;
+        };
+
+        let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
+        show_settings_dialog(&active_window, &settings);
     });
 
     action
