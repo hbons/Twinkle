@@ -49,7 +49,8 @@ use super::preferences::{
 pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
     let page = PreferencesPage::builder()
         .title("Repository")
-        .icon_name("network-server")
+        .icon_name("network-server-symbolic")
+        // .icon_name("cloud-symbolic")
         .build();
 
     page.add(&group_sync(settings));
@@ -60,7 +61,8 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
 
     let page2 = PreferencesPage::builder()
         .title("Author")
-        .icon_name("face-smile")
+        .icon_name("face-smile-symbolic")
+        // .icon_name("emote-smile-symbolic")
         .build();
 
     page2.add(&group_author(settings));
@@ -170,7 +172,8 @@ fn row_address(_settings: &Settings) -> ExpanderRow {
         .build();
 
     let button = Image::builder()
-        .icon_name("network-server")
+        // .icon_name("cloud-symbolic")
+        .icon_name("network-server-symbolic")
         .valign(Align::Center)
         .vexpand(false)
         .margin_end(4)
@@ -285,7 +288,7 @@ fn row_lfs(_settings: &Settings) -> ExpanderRow {
 
     let row = ExpanderRow::builder()
         .title("Large File Storage")
-        .subtitle("Track files using Git LFS")
+        .subtitle("Use Git LFS to track large files")
         .build();
 
     row.add_suffix(&switch);
