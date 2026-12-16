@@ -209,7 +209,7 @@ fn row_sync_in_background(settings: &Settings) -> SwitchRow {
 fn row_sync_on_startup(settings: &Settings) -> SwitchRow {
     let switch = SwitchRow::builder()
         .title("Sync on Startup")
-        .subtitle("On startup run the app in the background")
+        .subtitle("On startup, run the app in the background")
         .build();
 
     settings.bind(

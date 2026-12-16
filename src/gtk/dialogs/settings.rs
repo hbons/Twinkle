@@ -20,6 +20,8 @@ use gtk4::{
     Image,
     Label,
     LevelBar,
+    ListBox,
+    Orientation,
     Switch,
     Window,
 };
@@ -77,32 +79,22 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
 
 
 fn group_sync(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        // .title("Sync")
-        .build();
-
+    let group = PreferencesGroup::new();
     group.add(&row_address(settings));
     group.add(&row_folder(settings));
     group
 }
 
 
-
 fn group_usage(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        // .title("Sync")
-        .build();
-
+    let group = PreferencesGroup::new();
     group.add(&row_usage(settings));
     group
 }
 
 
 fn group_deactivate(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        // .title("Sync")
-        .build();
-
+    let group = PreferencesGroup::new();
     group.add(&row_deactivate(settings));
     group
 }
@@ -121,39 +113,22 @@ fn group_author(settings: &Settings) -> PreferencesGroup {
 
 
 fn group_sign_commits(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        // .title("Sync")
-        .build();
-
+    let group = PreferencesGroup::new();
     group.add(&row_sign_commits(settings));
     group
-}
-
-
-fn row_sign_commits(settings: &Settings) -> SwitchRow {
-    let switch = SwitchRow::builder()
-        .title("Sign Commits")
-        .subtitle("Let others verify you are the author")
-        .active(true)
-        .build();
-
-    switch
 }
 
 
 fn group_keys(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::builder()
         .title("SSH Keys")
-        // .title("SSH Keys")
         .build();
 
-    // group.set_separate_rows(true);
-
-    // group.add(&row_host_key(settings));
     group.add(&row_public_key(settings));
     group.add(&row_private_key(settings));
     group
 }
+
 
 fn group_lfs(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::new();
@@ -171,22 +146,12 @@ fn row_address(_settings: &Settings) -> ExpanderRow {
         .subtitle("git@github.com:hbons/Project")
         .build();
 
-    let button = Image::builder()
-        // .icon_name("cloud-symbolic")
-        .icon_name("network-server-symbolic")
-        .valign(Align::Center)
-        .vexpand(false)
-        .margin_end(4)
-        .margin_start(12)
-        .build();
-
-    row.add_prefix(&button);
+    row.add_prefix(&image("network-server-symbolic"));
 
     row.add_row(
         &row_fingerprint(
             &"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
             Some("Host Key Fingerprint"),
-            false,
         )
     );
 
@@ -199,56 +164,44 @@ fn row_folder(_settings: &Settings) -> ActionRow {
     let row = ActionRow::builder()
         .title("Local Folder")
         .subtitle("~/Projects/SparkleShare/Project")
-        // .sensitive(false)
         .build();
 
-    let button = Image::builder()
-        .icon_name("folder-symbolic") // TODO: open folder on clicl
-        .valign(Align::Center)
-        .vexpand(false)
-        .margin_end(4)
-        .margin_start(12)
-        .build();
-
-    row.add_prefix(&button);
+    row.add_prefix(&image("folder-symbolic"));
     row.add_css_class("property");
     row
 }
 
 
-fn row_usage(settings: &Settings) -> gtk4::ListBox {
-    let list = gtk4::ListBox::new();
+fn row_usage(_settings: &Settings) -> ListBox {
+    let list = ListBox::new();
     list.add_css_class("boxed-list");
 
-    let bx = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+    let bx = gtk4::Box::new(Orientation::Vertical, 2);
     bx.set_margin_top(8);
     bx.set_margin_start(24);
     bx.set_margin_end(24);
     bx.set_margin_bottom(8);
 
-    let layout = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+    let layout = gtk4::Box::new(Orientation::Horizontal, 4);
     layout.set_hexpand(true);
 
 
     let label = Label::builder()
         .label("Usage")
         .halign(Align::Start)
-        .vexpand(false)
         .css_classes(["heading"])
         .build();
 
     let label2 = Label::builder()
         .label("1.6  /  2.0 GB")
         .halign(Align::End)
-        .vexpand(false)
         .hexpand(true)
-        .css_classes(["dimmed"])
+        .css_classes(["dimmed", "numeric"])
         .build();
 
     let button = ButtonContent::builder()
         .icon_name("emblem-important")
-        // .label("Copy")
-        // .tooltip_text("Copy to Clipboard")
+        .tooltip_text("Usage Info")
         .build();
 
     let button = Button::builder()
@@ -311,9 +264,9 @@ fn row_lfs_threshold(_settings: &Settings, parent: &ExpanderRow) -> SpinRow {
         // .value(1.0)
         .build();
 
-    spin.set_range(0.0, 32.0);
-
     parent.add_row(&spin);
+
+    spin.set_range(0.0, 32.0);
     spin
 }
 
@@ -343,7 +296,6 @@ fn row_author(settings: &Settings) -> ActionRow {
         .text(&name)
         .show_initials(true)
         .size(32)
-        .css_classes(["flat"])
         .build();
 
     let file = File::for_uri(
@@ -371,14 +323,10 @@ fn row_author(settings: &Settings) -> ActionRow {
 
 
 fn row_author_add(_settings: &Settings) -> ButtonRow {
-    let row = ButtonRow::builder()
+    ButtonRow::builder()
         .start_icon_name("list-add")
-        .title("New Identity")
-        .sensitive(false)
-        .build();
-
-    row.add_css_class("flat");
-    row
+        .title("New Author")
+        .build()
 }
 
 
@@ -386,14 +334,6 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
     let row = ExpanderRow::builder()
         .title("Private Key")
         .subtitle("Keep it secret, keep it safe")
-        .build();
-
-    let image = Image::builder()
-        .icon_name("dialog-password")
-        .valign(Align::Center)
-        .vexpand(false)
-        .margin_end(4)
-        .margin_start(12)
         .build();
 
     let button = ButtonContent::builder()
@@ -408,42 +348,22 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
         .child(&button)
         .build();
 
+    row.add_prefix(&image("dialog-password"));
     row.add_suffix(&button);
-    row.add_prefix(&image);
 
     row.add_row(
-        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
+        &row_fingerprint(
+            &"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
+            None,
+        )
     );
 
     row
 }
 
 
-fn row_fingerprint(fingerprint: &str, title: Option<&str>, icon: bool) -> ActionRow {
-    let row = ActionRow::builder()
-        .title(title.unwrap_or("Fingerprint: ED25519"))
-        .subtitle(fingerprint)
-        .build();
-
-    if icon {
-        let icon = Button::builder()
-            .icon_name("dialog-password")
-            .valign(Align::Center)
-            .vexpand(false)
-            .css_classes(["flat"])
-            .build();
-
-        row.add_prefix(&icon);
-    }
-
-    row.add_css_class("monospace");
-    row.add_css_class("property");
-    row
-}
-
-
 fn row_public_key(_settings: &Settings) -> ExpanderRow {
-    let row = ExpanderRow::builder() // TODO: make this an expander row
+    let row = ExpanderRow::builder()
         .title("Public Key")
         .subtitle("Copy this key to the host")
         .build();
@@ -460,33 +380,58 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
         .child(&button)
         .build();
 
-    let image = Image::builder()
-        .icon_name("dialog-password")
-        .valign(Align::Center)
-        .vexpand(false)
-        .margin_end(4)
-        .margin_start(12)
-        .build();
-
     let badge = ButtonContent::builder()
         .icon_name("object-select-symbolic")
         .label("Copied to github.com")
         .build();
 
-    let badge = Button::builder()
+    let _badge = Button::builder()
         .css_classes(["success"])
         .valign(Align::Center)
         .vexpand(false)
         .child(&badge)
         .build();
 
-    row.add_prefix(&image);
+    row.add_prefix(&image("dialog-password"));
     row.add_suffix(&button);
     // row.add_suffix(&badge);
 
     row.add_row(
-        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
+        &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None)
     );
 
     row
+}
+
+
+fn row_fingerprint(
+    fingerprint: &str,
+    title: Option<&str>,
+) -> ActionRow {
+    let row = ActionRow::builder()
+        .title(title.unwrap_or("Fingerprint"))
+        .subtitle(fingerprint)
+        .build();
+
+    row.add_css_class("monospace");
+    row.add_css_class("property");
+    row
+}
+
+
+fn row_sign_commits(_settings: &Settings) -> SwitchRow {
+    SwitchRow::builder()
+        .title("Sign Commits")
+        .subtitle("Let others verify you are the author")
+        .active(true)
+        .build()
+}
+
+
+fn image(icon_name: &str) -> Image {
+    Image::builder()
+        .icon_name(icon_name)
+        .margin_start(12)
+        .margin_end(4)
+        .build()
 }
