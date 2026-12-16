@@ -17,6 +17,8 @@ use gtk4::{
     Adjustment,
     Align,
     Button,
+    Image,
+    Label,
     Switch,
     Window,
 };
@@ -35,7 +37,12 @@ use libadwaita::{
     SwitchRow,
 };
 
-// use super::avatar;
+use super::preferences::{
+    K_AUTHOR_NAME,
+    K_AUTHOR_EMAIL,
+    K_AUTHOR_AVATAR,
+};
+
 
 
 pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
@@ -73,6 +80,7 @@ fn group_sync(settings: &Settings) -> PreferencesGroup {
         // .title("Sync")
         .build();
 
+    group.add(&row_usage(settings));
     group.add(&row_address(settings));
     group.add(&row_folder(settings));
     group
@@ -101,7 +109,6 @@ fn group_author(settings: &Settings) -> PreferencesGroup {
 }
 
 
-
 fn group_sign_commits(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::builder()
         // .title("Sync")
@@ -122,17 +129,6 @@ fn row_sign_commits(settings: &Settings) -> SwitchRow {
     switch
 }
 
-
-
-fn group_host_key(_settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        .build();
-
-    // group.add(&row_host_key(settings));
-    // group.add(&row_public_key(settings));
-    // group.add(&row_private_key(settings));
-    group
-}
 
 fn group_keys(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::builder()
@@ -162,33 +158,23 @@ fn row_address(_settings: &Settings) -> ExpanderRow {
     let row = ExpanderRow::builder()
         .title("Remote Address")
         .subtitle("git@github.com:hbons/Project")
-        // .sensitive(false)
         .build();
 
-    let button = Button::builder()
+    let button = Image::builder()
         .icon_name("network-server")
         .valign(Align::Center)
         .vexpand(false)
-        // .tooltip_text("Change Local Folder…")
-        .css_classes(["flat"])
+        .margin_end(4)
+        .margin_start(12)
         .build();
 
-    // let button2 = Button::builder()
-    //     .icon_name("dialog-password")
-    //     .valign(Align::Center)
-    //     .vexpand(false)
-    //     .tooltip_text("Host Key: SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
-    //     .css_classes(["flat"])
-    //     .build();
-
     row.add_prefix(&button);
-    // row.add_suffix(&button2);
 
     row.add_row(
         &row_fingerprint(
             &"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
-            Some("Fingerprint (ED25519)"),
-            true,
+            Some("Host Key Fingerprint"),
+            false,
         )
     );
 
@@ -204,17 +190,45 @@ fn row_folder(_settings: &Settings) -> ActionRow {
         // .sensitive(false)
         .build();
 
-    let button = Button::builder()
+    let button = Image::builder()
         .icon_name("folder-symbolic") // TODO: open folder on clicl
         .valign(Align::Center)
         .vexpand(false)
-        // .tooltip_text("Change Local Folder…")
-        .css_classes(["flat"])
+        .margin_end(4)
+        .margin_start(12)
         .build();
 
     row.add_prefix(&button);
     row.add_css_class("property");
     row
+}
+
+
+fn row_usage(settings: &Settings) -> gtk4::ListBox {
+    let list = gtk4::ListBox::new();
+    list.add_css_class("boxed-list");
+
+    let bx = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+
+    let label = Label::builder()
+        .label("512 / 2,000 GB")
+        .build();
+
+    let bar = gtk4::LevelBar::builder()
+        .min_value(0.0)
+        .max_value(2000.0)
+        .value(512.0)
+        .margin_top(12)
+        .margin_start(24)
+        .margin_end(24)
+        .margin_bottom(12)
+        .build();
+
+    bx.append(&label);
+    bx.append(&bar);
+
+    list.append(&bx);
+    list
 }
 
 
@@ -251,10 +265,7 @@ fn row_lfs_threshold(_settings: &Settings, parent: &ExpanderRow) -> SpinRow {
         .build();
 
     spin.set_range(0.0, 32.0);
-    // let unit = Label::new(Some("MB"));
-    // unit.add_css_class("dimmed");
 
-    // spin.add_suffix(&unit);
     parent.add_row(&spin);
     spin
 }
@@ -270,13 +281,6 @@ fn row_deactivate(_settings: &Settings) -> ButtonRow {
 }
 
 
-
-use super::preferences::{
-    K_AUTHOR_NAME,
-    K_AUTHOR_EMAIL,
-    K_AUTHOR_AVATAR,
-};
-
 fn row_author(settings: &Settings) -> ActionRow {
     let name = settings.string(K_AUTHOR_NAME).to_string();
     let email = settings.string(K_AUTHOR_EMAIL).to_string();
@@ -285,7 +289,6 @@ fn row_author(settings: &Settings) -> ActionRow {
         .title(&name)
         .subtitle(&email)
         .build();
-
 
     let avatar = Avatar::builder()
         .valign(Align::Center)
@@ -332,18 +335,18 @@ fn row_author_add(_settings: &Settings) -> ButtonRow {
 }
 
 
-
 fn row_private_key(_settings: &Settings) -> ExpanderRow {
     let row = ExpanderRow::builder()
         .title("Private Key")
         .subtitle("Keep it secret, keep it safe")
         .build();
 
-    let icon = Button::builder()
+    let image = Image::builder()
         .icon_name("dialog-password")
         .valign(Align::Center)
         .vexpand(false)
-        .css_classes(["flat"])
+        .margin_end(4)
+        .margin_start(12)
         .build();
 
     let button = ButtonContent::builder()
@@ -359,9 +362,7 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
         .build();
 
     row.add_suffix(&button);
-
-    row.add_prefix(&icon);
-
+    row.add_prefix(&image);
 
     row.add_row(
         &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
@@ -375,7 +376,6 @@ fn row_fingerprint(fingerprint: &str, title: Option<&str>, icon: bool) -> Action
     let row = ActionRow::builder()
         .title(title.unwrap_or("Fingerprint: ED25519"))
         .subtitle(fingerprint)
-        // .subtitle_selectable(true)
         .build();
 
     if icon {
@@ -399,21 +399,27 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
     let row = ExpanderRow::builder() // TODO: make this an expander row
         .title("Public Key")
         .subtitle("Copy this key to the host")
-        // .subtitle("SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU")
         .build();
 
-    let content = ButtonContent::builder()
+    let button = ButtonContent::builder()
         .icon_name("edit-copy")
         .label("Copy")
         .tooltip_text("Copy to Clipboard")
         .build();
 
-    // let button = Button::builder()
-    //     .valign(Align::Center)
-    //     .css_classes(["flat"])
-    //     .vexpand(false)
-    //     .child(&content)
-    //     .build();
+    let button = Button::builder()
+        .valign(Align::Center)
+        .vexpand(false)
+        .child(&button)
+        .build();
+
+    let image = Image::builder()
+        .icon_name("dialog-password")
+        .valign(Align::Center)
+        .vexpand(false)
+        .margin_end(4)
+        .margin_start(12)
+        .build();
 
     let badge = ButtonContent::builder()
         .icon_name("object-select-symbolic")
@@ -427,18 +433,9 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
         .child(&badge)
         .build();
 
-
-
-    let icon = Button::builder()
-        .icon_name("dialog-password")
-        .valign(Align::Center)
-        .vexpand(false)
-        // .tooltip_text("Change Local Folder…")
-        .css_classes(["flat"])
-        .build();
-
-    row.add_prefix(&icon);
-    row.add_suffix(&badge);
+    row.add_prefix(&image);
+    row.add_suffix(&button);
+    // row.add_suffix(&badge);
 
     row.add_row(
         &row_fingerprint(&"SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", None, false)
