@@ -19,6 +19,7 @@ use gtk4::{
     Button,
     Image,
     Label,
+    LevelBar,
     Switch,
     Window,
 };
@@ -51,11 +52,10 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
         .icon_name("network-server")
         .build();
 
-    // page.add(&group_author(parent, settings));
     page.add(&group_sync(settings));
+    page.add(&group_usage(settings));
     page.add(&group_lfs(settings));
     page.add(&group_deactivate(settings));
-    // page.add(&group_polling_interval(settings));
 
 
     let page2 = PreferencesPage::builder()
@@ -64,7 +64,6 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
         .build();
 
     page2.add(&group_author(settings));
-    // page2.add(&group_host_key(settings));
     page2.add(&group_keys(settings));
     page2.add(&group_sign_commits(settings));
 
@@ -80,9 +79,19 @@ fn group_sync(settings: &Settings) -> PreferencesGroup {
         // .title("Sync")
         .build();
 
-    group.add(&row_usage(settings));
     group.add(&row_address(settings));
     group.add(&row_folder(settings));
+    group
+}
+
+
+
+fn group_usage(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        // .title("Sync")
+        .build();
+
+    group.add(&row_usage(settings));
     group
 }
 
@@ -208,23 +217,58 @@ fn row_usage(settings: &Settings) -> gtk4::ListBox {
     let list = gtk4::ListBox::new();
     list.add_css_class("boxed-list");
 
-    let bx = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+    let bx = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+    bx.set_margin_top(8);
+    bx.set_margin_start(24);
+    bx.set_margin_end(24);
+    bx.set_margin_bottom(8);
+
+    let layout = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+    layout.set_hexpand(true);
+
 
     let label = Label::builder()
-        .label("512 / 2,000 GB")
+        .label("Usage")
+        .halign(Align::Start)
+        .vexpand(false)
+        .css_classes(["heading"])
         .build();
 
-    let bar = gtk4::LevelBar::builder()
+    let label2 = Label::builder()
+        .label("1.6  /  2.0 GB")
+        .halign(Align::End)
+        .vexpand(false)
+        .hexpand(true)
+        .css_classes(["dimmed"])
+        .build();
+
+    let button = ButtonContent::builder()
+        .icon_name("emblem-important")
+        // .label("Copy")
+        // .tooltip_text("Copy to Clipboard")
+        .build();
+
+    let button = Button::builder()
+        .valign(Align::Center)
+        .vexpand(false)
+        .child(&button)
+        .css_classes(["flat", "warning"])
+        .build();
+
+    let bar = LevelBar::builder()
         .min_value(0.0)
         .max_value(2000.0)
-        .value(512.0)
-        .margin_top(12)
-        .margin_start(24)
-        .margin_end(24)
+        .value(1600.0)
         .margin_bottom(12)
         .build();
 
-    bx.append(&label);
+    bar.add_css_class("warning");
+
+    layout.append(&label);
+    layout.append(&label2);
+    layout.append(&button);
+
+    bx.append(&layout);
     bx.append(&bar);
 
     list.append(&bx);
