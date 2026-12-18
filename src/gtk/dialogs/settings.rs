@@ -32,6 +32,7 @@ use libadwaita::{
     Avatar,
     ButtonContent,
     ButtonRow,
+    EntryRow,
     ExpanderRow,
     PreferencesDialog,
     PreferencesGroup,
@@ -58,6 +59,7 @@ pub fn show_settings_dialog(parent: &Window, settings: &Settings) {
     page.add(&group_sync(settings));
     page.add(&group_usage(settings));
     page.add(&group_lfs(settings));
+    // page.add(&group_push(settings));
     page.add(&group_deactivate(settings));
 
 
@@ -100,44 +102,30 @@ fn group_deactivate(settings: &Settings) -> PreferencesGroup {
 }
 
 
-fn group_author(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        // .title("Sync")
-        .build();
-
-    group.add(&row_author(settings)); // TODO: user preferences including avatar
-    // group.add(&row_author(settings));
-    group.add(&row_author_add(settings));
-    group
-}
-
-
-fn group_sign_commits(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::new();
-    group.add(&row_sign_commits(settings));
-    group
-}
-
-
-fn group_keys(settings: &Settings) -> PreferencesGroup {
-    let group = PreferencesGroup::builder()
-        .title("SSH Keys")
-        .build();
-
-    group.add(&row_public_key(settings));
-    group.add(&row_private_key(settings));
-    group
-}
-
-
 fn group_lfs(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::new();
 
     let row_lfs = row_lfs(settings);
     group.add(&row_lfs);
     group.add(&row_lfs_threshold(settings, &row_lfs));
+
+    let row_push = row_push(settings);
+    group.add(&row_push);
+    group.add(&row_push_url(settings, &row_push));
+
     group
 }
+
+
+// fn group_push(settings: &Settings) -> PreferencesGroup {
+//     let group = PreferencesGroup::new();
+//
+//     let row_push = row_push(settings);
+//     group.add(&row_push);
+//     group.add(&row_push_url(settings, &row_push));
+//     group
+// }
+
 
 
 fn row_address(_settings: &Settings) -> ExpanderRow {
@@ -158,6 +146,37 @@ fn row_address(_settings: &Settings) -> ExpanderRow {
     row.add_css_class("property");
     row
 }
+
+
+fn group_author(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        // .title("Sync")
+        .build();
+
+    group.add(&row_author(settings)); // TODO: user preferences including avatar
+    // group.add(&row_author(settings));
+    group.add(&row_author_add(settings));
+    group
+}
+
+
+fn group_keys(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::builder()
+        .title("SSH Keys")
+        .build();
+
+    group.add(&row_public_key(settings));
+    group.add(&row_private_key(settings));
+    group
+}
+
+
+fn group_sign_commits(settings: &Settings) -> PreferencesGroup {
+    let group = PreferencesGroup::new();
+    group.add(&row_sign_commits(settings));
+    group
+}
+
 
 
 fn row_folder(_settings: &Settings) -> ActionRow {
@@ -242,9 +261,48 @@ fn row_lfs(_settings: &Settings) -> ExpanderRow {
     let row = ExpanderRow::builder()
         .title("Large File Storage")
         .subtitle("Use Git LFS to track large files")
+        .expanded(false) // TODO: only expand by default if not default value
         .build();
 
+    switch.bind_property("active", &row, "expanded").build();
+
     row.add_suffix(&switch);
+    row
+}
+
+
+fn row_push(_settings: &Settings) -> ExpanderRow {
+    let switch = Switch::builder()
+        .valign(Align::Center)
+        .vexpand(false)
+        .active(true)
+        .build();
+
+    let row = ExpanderRow::builder()
+        .title("Push Notifications")
+        .subtitle("Skip interval polling and sync immediately")
+        .expanded(false) // TODO: only expand by default if not default value
+        .build();
+
+    let image = image("folder-symbolic");
+    image.add_css_class("accent");
+
+    switch.bind_property("active", &row, "expanded").build();
+
+    row.add_suffix(&switch);
+    row.add_suffix(&image);
+    row
+}
+
+
+fn row_push_url(_settings: &Settings, parent: &ExpanderRow) -> EntryRow {
+    let row = EntryRow::builder()
+        .title("Address")
+        .text("wss://push.sparkleshare.org")
+        .build();
+
+    parent.add_row(&row);
+
     row
 }
 
