@@ -14,7 +14,8 @@ use gio::{
     SimpleAction,
 };
 
-use gtk4::prelude::*;
+use gtk4::AccessibleRole::Navigation;
+use gtk4::{Image, prelude::*};
 use gtk4::{
     Align,
     Button,
@@ -25,16 +26,23 @@ use gtk4::{
     Window,
 };
 
+use libadwaita::builders::NavigationSplitViewBuilder;
 use libadwaita::prelude::*;
 use libadwaita::{
     Application,
     ApplicationWindow,
     Clamp,
     HeaderBar,
+    NavigationPage,
+    NavigationSplitView,
+    Sidebar,
+    SidebarItem,
+    SidebarSection,
     StatusPage,
     ToolbarStyle,
     ToolbarView,
 };
+
 
 
 pub fn window_new(
@@ -53,13 +61,61 @@ pub fn window_new(
     header.pack_end(&main_menu_new(application));
 
 
+    let split_view = NavigationSplitView::builder()
+        .build();
+
+    let sidebar = Sidebar::new();
+
+
+    let section = SidebarSection::new();
+    // section.set_title(Some("gitlab.gnome.org")); // TODO: only show when there are multiple remotes
+
+    for n in 1..8 {
+        let item = SidebarItem::new("gnome-design");
+        item.set_subtitle(Some("Last synced 14:11"));
+        item.set_icon_name(Some(&"folder"));
+        // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
+
+        let icon = Image::from_icon_name("folder");
+        icon.set_pixel_size(16);
+        icon.add_css_class("accent");
+        item.set_suffix(Some(&icon)); // not yet in libadwaita-rs (needs v1_10)
+        section.append(item);
+    }
+
+
+    sidebar.append(section);
+
+
+    let hd = HeaderBar::new();
+    hd.set_widget_name("header_bar");
+    hd.pack_start(&add_menu_new(application));
+    hd.pack_end(&main_menu_new(application));
+
+    let tv = ToolbarView::new();
+    // tv.set_widget_name("toolbar_view");
+    tv.add_top_bar(&hd);
+    tv.set_top_bar_style(ToolbarStyle::Flat);
+    tv.set_content(Some(&sidebar));
+
+    let nav_page = NavigationPage::new(&tv, "SparkleShare");
+
+    sidebar.set_width_request(250);
+    split_view.set_sidebar(Some(&nav_page));
+
+
     let toolbar_view = ToolbarView::new();
     toolbar_view.set_widget_name("toolbar_view");
     toolbar_view.add_top_bar(&header);
     toolbar_view.set_top_bar_style(ToolbarStyle::Flat);
     window.add_css_class("flat");
 
-    window.set_content(Some(&toolbar_view));
+
+    let nav_page2 = NavigationPage::new(&toolbar_view, "test2");
+
+
+    split_view.set_content(Some(&nav_page2));
+    window.set_content(Some(&split_view));
     // window.add_action(&close_action(&window));
 
     let app_window = window.clone();
@@ -139,9 +195,9 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
     let menu = Menu::new();
     menu.append(Some("Preferences"), Some("app.preferences"));
     menu.append(Some("Settings"), Some("app.settings"));
-    menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
+    // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
 
-    menu.append(Some("What’s New"), Some("app.shortcuts"));
+    // menu.append(Some("What’s New"), Some("app.shortcuts"));
     menu.append(Some("About SparkleShare"), Some("app.about"));
 
     menu.append(Some("Close"), Some("app.about"));

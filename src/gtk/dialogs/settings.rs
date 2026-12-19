@@ -212,7 +212,7 @@ fn row_usage(_settings: &Settings) -> ListBox {
         .build();
 
     let label2 = Label::builder()
-        .label("1.6  /  2.0 GB")
+        .label("80% of 2,048 MB")
         .halign(Align::End)
         .hexpand(true)
         .css_classes(["dimmed", "numeric"])
@@ -285,7 +285,8 @@ fn row_push(_settings: &Settings) -> ExpanderRow {
         .build();
 
     let image = image("folder-symbolic");
-    image.add_css_class("accent");
+    image.set_margin_end(12);
+    image.add_css_class("accent"); // TODO
 
     switch.bind_property("active", &row, "expanded").build();
 
@@ -297,7 +298,7 @@ fn row_push(_settings: &Settings) -> ExpanderRow {
 
 fn row_push_url(_settings: &Settings, parent: &ExpanderRow) -> EntryRow {
     let row = EntryRow::builder()
-        .title("Address")
+        .title("Service Address")
         .text("wss://push.sparkleshare.org")
         .build();
 

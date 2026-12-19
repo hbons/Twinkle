@@ -10,11 +10,11 @@
 pub mod lib;
 
 pub mod actions {
+    pub mod prelude;
     pub mod app_about;
     pub mod app_setup;
     pub mod app_preferences;
     pub mod app_settings;
-    pub mod prelude;
 }
 
 pub mod dialogs {
@@ -23,6 +23,10 @@ pub mod dialogs {
     pub mod settings;
     pub mod setup;
     pub mod preferences;
+}
+
+pub mod widgets {
+    pub mod sidebar;
 }
 
 pub mod windows {
