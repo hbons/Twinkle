@@ -8,7 +8,7 @@
 
 
 pub mod preferences;
-pub mod settings_author;
 pub mod settings_repository;
+pub mod settings_author;
 pub mod setup;
 pub mod welcome;

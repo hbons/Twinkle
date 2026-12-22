@@ -14,16 +14,16 @@ use libadwaita::prelude::*;
 use libadwaita::PreferencesDialog;
 
 use crate::gtk::pages::{
-    settings_author,
     settings_repository,
+    settings_author,
 };
 
 
 pub fn show_dialog(parent: &Window, settings: &Settings) {
     let dialog = PreferencesDialog::new();
 
-    let page_author = settings_author::page(settings);
-    let page_repository = settings_repository::page(settings);
+    let page_author = settings_repository::page(settings);
+    let page_repository = settings_author::page(settings);
 
     dialog.add(&page_author);
     dialog.add(&page_repository);

@@ -14,11 +14,9 @@ use gio::{
     SimpleAction,
 };
 
-use gtk4::AccessibleRole::Navigation;
-use gtk4::{Image, prelude::*};
+use gtk4::prelude::*;
 use gtk4::{
-    Align,
-    Button,
+    Image,
     Label,
     MenuButton,
     Orientation,
@@ -31,7 +29,6 @@ use libadwaita::prelude::*;
 use libadwaita::{
     Application,
     ApplicationWindow,
-    Clamp,
     HeaderBar,
     Layout,
     LayoutSlot,
@@ -41,7 +38,6 @@ use libadwaita::{
     Sidebar,
     SidebarItem,
     SidebarSection,
-    StatusPage,
     ToolbarStyle,
     ToolbarView,
 };
@@ -73,7 +69,7 @@ pub fn window_new(
     let section = SidebarSection::new();
     // section.set_title(Some("gitlab.gnome.org")); // TODO: only show when there are multiple remotes
 
-    for n in 1..8 {
+    for _n in 1..8 {
         let item = SidebarItem::new("gnome-design");
         item.set_subtitle(Some("Last synced 14:11"));
         item.set_icon_name(Some(&"folder"));
@@ -174,40 +170,10 @@ pub fn window_show_empty_state(
 ) -> Result<(), Box<dyn Error>>
 {
     let title = "SparkleShare".to_string();
-
-    let button = Button::builder()
-        .label("Remote Repository…")
-        .css_classes(["pill", "suggested-action"])
-        .halign(Align::Fill)
-        .build();
-
-    button.set_action_name(Some("app.setup"));
-
-    let button2 = Button::builder()
-        .label("Local Folder…")
-        .css_classes(["pill"])
-        .halign(Align::Fill)
-        .build();
-
-    let layout = gtk4::Box::new(Orientation::Vertical, 0);
-    layout.append(&button);
-    layout.append(&button2);
-
-    let clamp = Clamp::new();
-    clamp.set_maximum_size(200);
-    clamp.set_child(Some(&layout));
-
-    let page = StatusPage::builder()
-        .icon_name("studio.planetpeanut.SparkleShare")
-        .title("Let’s sync!")
-        .description("Choose a location to start syncing")
-        .child(&clamp)
-        .hexpand(false)
-        .vexpand(true)
-        .build();
+    let page = crate::gtk::pages::welcome::page();
 
     window.set_title(Some(&title));
-    // window_set_child(window, &page)?;
+    window_set_child(window, &page)?;
 
     Ok(())
 }
