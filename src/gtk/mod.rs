@@ -25,10 +25,12 @@ pub mod dialogs {
     pub mod preferences;
 }
 
+pub mod pages;
+
 pub mod widgets {
     pub mod sidebar;
 }
 
 pub mod windows {
-    pub mod window;
+    pub mod main;
 }

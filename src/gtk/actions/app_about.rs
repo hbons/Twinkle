@@ -11,7 +11,7 @@ use gio::SimpleAction;
 use gtk4::prelude::*;
 use libadwaita::Application;
 
-use crate::gtk::dialogs::about::show_about_dialog;
+use crate::gtk::dialogs::about;
 
 
 pub fn about_action(app: &Application) -> SimpleAction {
@@ -20,7 +20,7 @@ pub fn about_action(app: &Application) -> SimpleAction {
 
     action.connect_activate(move |_, _| {
         if let Some(active_window) = app_handle.active_window() {
-            show_about_dialog(&active_window);
+            about::show_dialog(&active_window);
         }
     });
 

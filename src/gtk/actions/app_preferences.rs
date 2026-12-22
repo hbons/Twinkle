@@ -11,7 +11,7 @@ use gio::{ Settings, SimpleAction };
 use gtk4::prelude::*;
 use libadwaita::Application;
 
-use crate::gtk::dialogs::preferences::show_preferences_dialog;
+use crate::gtk::dialogs::preferences::show;
 
 
 pub fn preferences_action(app: &Application) -> SimpleAction {
@@ -26,7 +26,7 @@ pub fn preferences_action(app: &Application) -> SimpleAction {
         };
 
         let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
-        show_preferences_dialog(&active_window, &settings);
+        show(&active_window, &settings);
     });
 
     action

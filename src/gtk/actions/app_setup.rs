@@ -11,7 +11,7 @@ use gio::SimpleAction;
 use gtk4::prelude::*;
 use libadwaita::Application;
 
-use crate::gtk::dialogs::setup::show_setup_dialog;
+use crate::gtk::dialogs::setup;
 
 
 pub fn setup_action(app: &Application) -> SimpleAction {
@@ -23,7 +23,7 @@ pub fn setup_action(app: &Application) -> SimpleAction {
     action.connect_activate(move |_, _| {
         if let Some(active_window) = app_handle.active_window() {
             // let settings = Settings::new("studio.planetpeanut.SparkleShare"); // TODO
-            show_setup_dialog(&active_window);
+            setup::show_dialog(&active_window);
         }
     });
 

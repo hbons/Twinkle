@@ -19,6 +19,7 @@ use gtk4::{Image, prelude::*};
 use gtk4::{
     Align,
     Button,
+    Label,
     MenuButton,
     Orientation,
     PopoverMenu,
@@ -26,13 +27,15 @@ use gtk4::{
     Window,
 };
 
-use libadwaita::builders::NavigationSplitViewBuilder;
 use libadwaita::prelude::*;
 use libadwaita::{
     Application,
     ApplicationWindow,
     Clamp,
     HeaderBar,
+    Layout,
+    LayoutSlot,
+    MultiLayoutView,
     NavigationPage,
     NavigationSplitView,
     Sidebar,
@@ -111,18 +114,52 @@ pub fn window_new(
     window.add_css_class("flat");
 
 
-    let nav_page2 = NavigationPage::new(&toolbar_view, "test2");
 
 
+
+    // Wide layout: main content and side panel are horizontal.
+          let wide_box = gtk4::Box::new(Orientation::Horizontal, 0);
+          wide_box.append(&LayoutSlot::new("main"));
+          wide_box.append(&LayoutSlot::new("side"));
+
+          let wide = Layout::new(&wide_box);
+          wide.set_name(Some("wide"));
+
+          // Narrow layout: the same slots are stacked vertically.
+          let narrow_box = gtk4::Box::new(Orientation::Vertical, 0);
+          narrow_box.append(&LayoutSlot::new("main"));
+          narrow_box.append(&LayoutSlot::new("side"));
+
+          let narrow = Layout::new(&narrow_box);
+          narrow.set_name(Some("narrow"));
+
+          let view = MultiLayoutView::new();
+          view.add_layout(wide);
+          view.add_layout(narrow);
+
+          // Set the actual widgets for the slot IDs.
+          view.set_child("main", &Label::new(Some("Main content")));
+          view.set_child("side", &Label::new(Some("side content")));
+          view.set_layout_name("wide");
+
+
+
+
+    let nav_page2 = NavigationPage::new(&view, "test2");
     split_view.set_content(Some(&nav_page2));
+
+
+    // toolbar_view.set_content(Some(&view));
     window.set_content(Some(&split_view));
     // window.add_action(&close_action(&window));
 
     let app_window = window.clone();
     let window = window.upcast::<Window>();
 
-
-    window_show_empty_state(&window)?;
+    // window.set_child(Some(&split_view));
+    // window.present();
+    // window_show_empty_state(&window)?;
+    // window_set_child(&window, &split_view);
 
     // window.connect_close_request({
     //     // TODO: Remove views and Database from memory on close
@@ -170,7 +207,7 @@ pub fn window_show_empty_state(
         .build();
 
     window.set_title(Some(&title));
-    window_set_child(window, &page)?;
+    // window_set_child(window, &page)?;
 
     Ok(())
 }
@@ -206,7 +243,6 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
     button.set_popover(
         Some(&PopoverMenu::from_model(Some(&menu)))
     );
-
     button
 }
 

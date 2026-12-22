@@ -32,7 +32,7 @@ use libadwaita::Application;
 use crate::gtk::actions::prelude::*;
 
 // use crate::gui::Gui;
-use crate::gtk::windows::window::window_new;
+use crate::gtk::windows::main::window_new;
 
 impl Gui for Runtime {
     // Docs: https://docs.gtk.org/gtk4/

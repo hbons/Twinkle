@@ -16,7 +16,7 @@ use libadwaita::prelude::*;
 use libadwaita::AboutDialog;
 
 
-pub fn show_about_dialog(parent: &Window) {
+pub fn show_dialog(parent: &Window) {
     let about = AboutDialog::builder() // TODO: from_appdata() if running in Flatpak?
         .application_icon("studio.planetpeanut.SparkleShare")
         .application_name(env!["CARGO_PKG_NAME"])
