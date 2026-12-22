@@ -10,8 +10,7 @@
 use std::error::Error;
 
 use gio::{
-    Menu,
-    SimpleAction,
+    Menu, Settings, SimpleAction,
 };
 
 use gtk4::prelude::*;
@@ -42,6 +41,7 @@ use libadwaita::{
     ToolbarView,
 };
 
+use crate::gtk::pages::settings_author;
 use crate::gtk::widgets::{
     menu_main,
     menu_sync,
@@ -134,7 +134,11 @@ pub fn window_new(
           view.set_layout_name("wide");
 
 
-    let nav_page2 = NavigationPage::new(&view, "test2");
+    let nav_page2 =
+        NavigationPage::builder()
+            .child(&settings_author::page(&Settings::new("studio.planetpeanut.SparkleShare")))
+            .build();
+
     split_view.set_content(Some(&nav_page2));
 
     // toolbar_view.set_content(Some(&view));

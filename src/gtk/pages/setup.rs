@@ -12,6 +12,7 @@ use gtk4::{
     Align,
     Button,
     CheckButton,
+    Justification,
     Label,
     // Spinner,
 };
@@ -236,13 +237,12 @@ fn label_hint() -> Label {
     Label::builder()
         .label("Copy this <b>Public Key</b> to <a title='https://github.com/settings/keys' href='https://github.com/settings/keys'><b>GitHub’s settings</b></a>
 and you are ready to <b>Sync</b>")
-        // .css_classes(["dimmed", "monospace"])
         .hexpand(true)
         .use_markup(true)
         .margin_top(18) // TODO: Use separator
         .margin_bottom(24) // TODO: Use separator
         .halign(Align::Center)
-        .justify(gtk4::Justification::Center)
+        .justify(Justification::Center)
         .ellipsize(EllipsizeMode::End)
         .build()
 }
