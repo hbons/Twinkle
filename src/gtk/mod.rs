@@ -25,9 +25,17 @@ pub mod dialogs {
     pub mod preferences;
 }
 
-pub mod pages;
+pub mod pages {
+    pub mod preferences;
+    pub mod settings_repository;
+    pub mod settings_author;
+    pub mod setup;
+    pub mod welcome;
+}
 
 pub mod widgets {
+    pub mod menu_main;
+    pub mod menu_sync;
     pub mod sidebar;
 }
 

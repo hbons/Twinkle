@@ -42,6 +42,10 @@ use libadwaita::{
     ToolbarView,
 };
 
+use crate::gtk::widgets::{
+    menu_main,
+    menu_sync,
+};
 
 
 pub fn window_new(
@@ -56,15 +60,11 @@ pub fn window_new(
 
     let header = HeaderBar::new();
     header.set_widget_name("header_bar");
-    header.pack_start(&add_menu_new(application));
-    header.pack_end(&main_menu_new(application));
+    header.pack_start(&menu_sync::new(application));
+    header.pack_end(&menu_main::new(application));
 
-
-    let split_view = NavigationSplitView::builder()
-        .build();
-
+    let split_view = NavigationSplitView::new();
     let sidebar = Sidebar::new();
-
 
     let section = SidebarSection::new();
     // section.set_title(Some("gitlab.gnome.org")); // TODO: only show when there are multiple remotes
@@ -85,11 +85,10 @@ pub fn window_new(
 
     sidebar.append(section);
 
-
     let hd = HeaderBar::new();
     hd.set_widget_name("header_bar");
-    hd.pack_start(&add_menu_new(application));
-    hd.pack_end(&main_menu_new(application));
+    hd.pack_start(&menu_sync::new(application));
+    hd.pack_end(&menu_main::new(application));
 
     let tv = ToolbarView::new();
     // tv.set_widget_name("toolbar_view");
@@ -102,15 +101,11 @@ pub fn window_new(
     sidebar.set_width_request(250);
     split_view.set_sidebar(Some(&nav_page));
 
-
     let toolbar_view = ToolbarView::new();
     toolbar_view.set_widget_name("toolbar_view");
     toolbar_view.add_top_bar(&header);
     toolbar_view.set_top_bar_style(ToolbarStyle::Flat);
     window.add_css_class("flat");
-
-
-
 
 
     // Wide layout: main content and side panel are horizontal.
@@ -139,11 +134,8 @@ pub fn window_new(
           view.set_layout_name("wide");
 
 
-
-
     let nav_page2 = NavigationPage::new(&view, "test2");
     split_view.set_content(Some(&nav_page2));
-
 
     // toolbar_view.set_content(Some(&view));
     window.set_content(Some(&split_view));
@@ -173,9 +165,7 @@ pub fn window_show_empty_state(
     let page = crate::gtk::pages::welcome::page();
 
     window.set_title(Some(&title));
-    window_set_child(window, &page)?;
-
-    Ok(())
+    window_set_child(window, &page)
 }
 
 
@@ -185,7 +175,6 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
     button.set_tooltip_text(Some("Main Menu"));
 
     let button_clone = button.clone();
-
     let action = SimpleAction::new("open-menu", None);
 
     action.connect_activate(move |_, _| {
@@ -199,10 +188,8 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
     menu.append(Some("Preferences"), Some("app.preferences"));
     menu.append(Some("Settings"), Some("app.settings"));
     // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
-
     // menu.append(Some("What’s New"), Some("app.shortcuts"));
     menu.append(Some("About SparkleShare"), Some("app.about"));
-
     menu.append(Some("Close"), Some("app.about"));
 
 
@@ -211,35 +198,6 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
     );
     button
 }
-
-
-pub fn add_menu_new(app: &Application) -> MenuButton {
-    let button = MenuButton::new();
-    button.set_icon_name("list-add-symbolic");
-    button.set_tooltip_text(Some("Add"));
-    button.set_always_show_arrow(true);
-
-    let button_clone = button.clone();
-
-    let action = SimpleAction::new("open-menu", None);
-
-    action.connect_activate(move |_, _| {
-        button_clone.activate();
-    });
-
-    app.add_action(&action);
-
-    let menu = Menu::new();
-    menu.append(Some("_Remote Repository…"), Some("app.setup"));
-    menu.append(Some("_Local Folder…"), Some("app.setup"));
-
-    button.set_popover(
-        Some(&PopoverMenu::from_model(Some(&menu)))
-    );
-
-    button
-}
-
 
 
 pub fn widget_by_name<T>(
