@@ -41,7 +41,7 @@ use libadwaita::{
     ToolbarView,
 };
 
-use crate::gtk::pages::{folder_missing, folder_sync, settings_author};
+use crate::gtk::pages::{folder_missing, folder_sync, folder_sync_error, settings_author};
 use crate::gtk::widgets::{
     menu_main,
     menu_sync,
@@ -136,7 +136,8 @@ pub fn window_new(
 
     let nav_page2 =
         NavigationPage::builder()
-            .child(&folder_sync::page())
+            .child(&folder_sync_error::page())
+            // .child(&folder_sync::page())
             // .child(&folder_missing::page())
             // .child(&settings_author::page(&Settings::new("studio.planetpeanut.SparkleShare")))
             .build();

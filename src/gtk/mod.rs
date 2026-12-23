@@ -28,6 +28,7 @@ pub mod dialogs {
 pub mod pages {
     pub mod folder_missing;
     pub mod folder_sync;
+    pub mod folder_sync_error;
     pub mod preferences;
     pub mod settings_repository;
     pub mod settings_author;

@@ -50,7 +50,7 @@ pub fn page(settings: &Settings) -> PreferencesPage {
 }
 
 
-fn group_sync(settings: &Settings) -> PreferencesGroup {
+pub fn group_sync(settings: &Settings) -> PreferencesGroup {
     let group = PreferencesGroup::new();
     group.add(&row_address(settings));
     group.add(&row_folder(settings));
