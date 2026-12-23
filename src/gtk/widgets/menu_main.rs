@@ -39,6 +39,7 @@ pub fn new(app: &Application) -> MenuButton {
     let menu = Menu::new();
     menu.append(Some("Preferences"), Some("app.preferences"));
     menu.append(Some("Settings"), Some("app.settings"));
+    menu.append(Some("Versions"), Some("app.versions"));
     // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
     // menu.append(Some("What’s New"), Some("app.shortcuts"));
     menu.append(Some("About SparkleShare"), Some("app.about"));

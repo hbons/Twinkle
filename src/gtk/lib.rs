@@ -80,6 +80,7 @@ impl Gui for Runtime {
         app.add_action(&preferences_action(&app));
         app.add_action(&settings_action(&app));
         app.add_action(&setup_action(&app));
+        app.add_action(&versions_action(&app));
 
         app.run();
 

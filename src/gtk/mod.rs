@@ -15,6 +15,7 @@ pub mod actions {
     pub mod app_setup;
     pub mod app_preferences;
     pub mod app_settings;
+    pub mod app_versions;
 }
 
 pub mod dialogs {
@@ -23,6 +24,7 @@ pub mod dialogs {
     pub mod settings;
     pub mod setup;
     pub mod preferences;
+    pub mod versions;
 }
 
 pub mod pages {
@@ -34,6 +36,7 @@ pub mod pages {
     pub mod settings_author;
     pub mod setup;
     pub mod welcome;
+    pub mod versions;
 }
 
 pub mod widgets {
