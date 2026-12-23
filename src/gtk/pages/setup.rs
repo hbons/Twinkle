@@ -58,7 +58,7 @@ pub fn page() -> PreferencesPage {
 }
 
 
-fn row_local_folder() -> ActionRow {
+fn row_local_folder() -> ActionRow { // TODO: Move to widgets/?
     let row = ActionRow::builder()
         .title("Local Folder")
         .subtitle("~/Projects/SparkleShare")
