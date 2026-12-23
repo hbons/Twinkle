@@ -13,29 +13,20 @@ use gtk4::{
     Button,
     Justification,
     Label,
+    ListBox,
+    MenuButton,
 };
 
 use libadwaita::prelude::*;
 use libadwaita::{
     ActionRow,
-    ButtonContent,
-    Clamp,
+    Avatar,
     EntryRow,
-    // NavigationPage,
-    PreferencesGroup,
     StatusPage,
 };
 
 
-
 pub fn page() -> StatusPage {
-    let group_cancel = PreferencesGroup::new();
-    // group.set_hexpand(true);
-    // group.set_separate_rows(true);
-    // group.add(&row_local_folder());
-    // group.add(&row_local_folder());
-    // group_cancel.add(&row_cancel());
-
     // let settings = Settings::new("studio.planetpeanut.SparkleShare");
     // let group = settings_repository::group_sync(&settings);
 
@@ -43,23 +34,52 @@ pub fn page() -> StatusPage {
     // page.add(&group);
     // page.add(&group_cancel);
 
-    let clamp = Clamp::new();
-    clamp.set_maximum_size(480);
-    // clamp.set_child(Some(&page));
+    let list = ListBox::new();
+    list.add_css_class("boxed-list");
+
+    for n in (1..=16).rev() {
+        list.append(&row_version(n));
+    }
 
     let page = StatusPage::builder()
-        // .icon_name("dialog-warning-symbolic") // TODO: Custom folder icon with "?"
         .icon_name("text-x-generic")
         .title("README.md")
-
-        .description("2 authors  •  4 versions")
-        .child(&clamp)
+        // TODO: path
+        .description("4 authors  •  16 versions")
+        .child(&list)
         .hexpand(false) // TODO: Still needed?
         .vexpand(true)
-        // .width_request(300)
-        // .height_request(480)
         .build();
 
     page
-    // NavigationPage::new(&page, "Versions")
+}
+
+
+fn row_version(version: usize) -> ActionRow {
+    let row = ActionRow::builder()
+        .title("Jan 1, 2027 14:32")
+        .subtitle("“This is a commit message”")
+        .build();
+
+    let avatar = Avatar::builder()
+        .text(&version.to_string())
+        .size(24)
+        .build();
+
+    let label = Label::builder()
+        .label(&version.to_string())
+        .css_classes(["numeric"])
+        .width_request(32)
+        .build();
+
+    let menu = MenuButton::builder()
+        .icon_name("view-more-symbolic")
+        .css_classes(["flat"])
+        .build();
+
+    row.add_suffix(&menu);
+    row.add_prefix(&avatar);
+    row.add_prefix(&label);
+
+    row
 }

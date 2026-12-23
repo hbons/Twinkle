@@ -20,15 +20,17 @@ use crate::gtk::pages::versions;
 
 
 pub fn show_dialog(parent: &Window) {
-    let versions = Dialog::new();
-    let bar = HeaderBar::new();
-    versions.set_title("Version History");
-    let toolbar = ToolbarView::new();
-    let page = versions::page();
-    versions.set_content_height(480);
+    let dialog = Dialog::new();
+    dialog.set_title("Version History");
+    dialog.set_content_height(480);
+    dialog.set_content_width(320);
 
-    toolbar.add_top_bar(&bar);
+    let page = versions::page();
+
+    let toolbar = ToolbarView::new();
+    toolbar.add_top_bar(&HeaderBar::new());
     toolbar.set_content(Some(&page));
-    versions.set_child(Some(&toolbar));
-    versions.present(Some(parent));
+
+    dialog.set_child(Some(&toolbar));
+    dialog.present(Some(parent));
 }
