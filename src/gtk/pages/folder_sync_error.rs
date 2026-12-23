@@ -52,7 +52,7 @@ pub fn page() -> NavigationPage {
 
     let page = StatusPage::builder()
         // .icon_name("dialog-warning-symbolic") // TODO: Custom folder icon with "?"
-        .icon_name("dialog-error")
+        .icon_name("dialog-error-symbolic")
         .title("Sync Error")
 
         .description("There was a problem syncing the repository.")

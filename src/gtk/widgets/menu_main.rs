@@ -41,13 +41,11 @@ pub fn new(app: &Application) -> MenuButton {
     menu.append(Some("Settings"), Some("app.settings"));
     menu.append(Some("Versions"), Some("app.versions"));
     // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
-    // menu.append(Some("What’s New"), Some("app.shortcuts"));
     menu.append(Some("About SparkleShare"), Some("app.about"));
     menu.append(Some("Close"), Some("app.about"));
 
+    let popover = PopoverMenu::from_model(Some(&menu));
 
-    button.set_popover(
-        Some(&PopoverMenu::from_model(Some(&menu)))
-    );
+    button.set_popover(Some(&popover));
     button
 }

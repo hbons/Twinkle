@@ -10,15 +10,25 @@
 use gtk4::Window;
 
 use libadwaita::prelude::*;
-use libadwaita::PreferencesDialog;
+use libadwaita::{
+    Dialog,
+    HeaderBar,
+    ToolbarView,
+};
 
 use crate::gtk::pages::versions;
 
 
 pub fn show_dialog(parent: &Window) {
-    let versions = PreferencesDialog::new();
+    let versions = Dialog::new();
+    let bar = HeaderBar::new();
+    versions.set_title("Version History");
+    let toolbar = ToolbarView::new();
     let page = versions::page();
+    versions.set_content_height(480);
 
-    versions.add(&page);
+    toolbar.add_top_bar(&bar);
+    toolbar.set_content(Some(&page));
+    versions.set_child(Some(&toolbar));
     versions.present(Some(parent));
 }
