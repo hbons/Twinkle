@@ -10,9 +10,7 @@
 use gio::Menu;
 
 use gtk4::{
-    pango::EllipsizeMode,
     Align,
-    Justification,
     Label,
     ListBox,
     MenuButton,
@@ -28,72 +26,59 @@ use libadwaita::{
 
 
 pub fn page() -> StatusPage {
-    // let settings = Settings::new("studio.planetpeanut.SparkleShare");
-    // let group = settings_repository::group_sync(&settings);
+    let list = ListBox::builder()
+        .css_classes(["boxed-list"])
+        .build();
 
-    // let page = PreferencesPage::new(); // TODO: remove
-    // page.add(&group);
-    // page.add(&group_cancel);
-
-    let list = ListBox::new();
-    list.add_css_class("boxed-list");
-
-    for n in (1..=1024).rev() {
+    for n in (1..=256).rev() {
         list.append(&row_version(n));
     }
 
     StatusPage::builder()
+        .child(&list)
+        .description("4 authors  •  16 versions")
         .icon_name("text-x-generic")
         .title("README.md")
         .tooltip_text("gnome-design/README.md")
-        .description("4 authors  •  16 versions")
-        .margin_bottom(0)
-        .child(&list)
-        .hexpand(false) // TODO: Still needed?
-        .vexpand(true)
         .build()
 }
 
 
 fn row_version(version: usize) -> ActionRow {
     let row = ActionRow::builder()
-        .title("January 1 • 2027 • 14:32")
-        .subtitle_lines(1)
         .subtitle("“This is a long commit message”")
+        .subtitle_lines(1)
+        .title("January 1 • 2027 • 14:32")
         .tooltip_text("“This is a long commit message”")
         .build();
 
-    let avatar = Avatar::builder()
-        .text(&version.to_string())
-        .size(28)
-        .text("Hylke Bons")
-        .show_initials(true)
-        .margin_start(4)
-        .tooltip_text("Hylke Bons • hello@planetpeanut.studio")
-        .build();
-
     let version = Label::builder()
-        .label(&version.to_string())
         .css_classes(["numeric"])
+        .label(&version.to_string())
         .width_request(32) // TODO: base on digits string length
         .build();
 
-    row.add_suffix(&menu_button_new());
-    row.add_prefix(&avatar);
-    row.add_prefix(&version);
-    row
-}
+    let avatar = Avatar::builder()
+        .margin_start(4)
+        .show_initials(true)
+        .size(28)
+        .text("Hylke Bons")
+        .tooltip_text("Hylke Bons • hello@planetpeanut.studio")
+        .build();
 
-
-fn menu_button_new() -> MenuButton {
     let menu = Menu::new();
     menu.append(Some("Restore"), Some("app.versions"));
 
-    MenuButton::builder()
-        .icon_name("view-more-symbolic")
+    let button = MenuButton::builder()
         .css_classes(["flat"])
-        .vexpand(false)
-        .valign(Align::Center)
+        .icon_name("view-more-symbolic")
         .popover(&PopoverMenu::from_model(Some(&menu)))
-        .build()
+        .valign(Align::Center)
+        .build();
+
+    row.add_prefix(&avatar);
+    row.add_prefix(&version);
+    row.add_suffix(&button);
+    row.set_activatable_widget(Some(&button));
+    row
 }
