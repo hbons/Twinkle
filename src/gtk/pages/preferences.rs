@@ -53,6 +53,12 @@ pub fn page(
     folders.push("/new/path".to_string());
     _ = settings.set("folders", folders);
 
+
+// GSETTINGS_SCHEMA_DIR=./data gsettings list-schemas
+// GSETTINGS_SCHEMA_DIR=./data gsettings list-keys studio.planetpeanut.SparkleShare
+// GSETTINGS_SCHEMA_DIR=./data gsettings get studio.planetpeanut.SparkleShare folders
+
+
     let page = PreferencesPage::builder()
         .title("Preferences")
         .icon_name("org.gnome.Settings-system-symbolic")
