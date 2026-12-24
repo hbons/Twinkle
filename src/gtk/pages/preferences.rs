@@ -46,6 +46,13 @@ pub fn page(
     settings: &Settings,
 ) -> PreferencesPage
 {
+    let mut folders: Vec<String> = settings.get("folders");
+
+    dbg!(&folders);
+
+    folders.push("/new/path".to_string());
+    _ = settings.set("folders", folders);
+
     let page = PreferencesPage::builder()
         .title("Preferences")
         .icon_name("org.gnome.Settings-system-symbolic")

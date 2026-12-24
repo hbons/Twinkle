@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
     <schema id="studio.planetpeanut.SparkleShare" path="/studio/planetpeanut/SparkleShare/">
+        <!-- Folders -->
+        <key name="folders" type="as">
+            <default>[]</default>
+        </key>
+
         <!-- Author -->
         <key name="author-avatar" type="s">
             <default>''</default>
