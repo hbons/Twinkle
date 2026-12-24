@@ -61,6 +61,8 @@ pub fn page() -> NavigationPage {
         .vexpand(true)
         .build();
 
+    // TODO: wrap in toolbarview+headerbar?
+
     NavigationPage::new(&page, "SparkleShare")
 }
 
