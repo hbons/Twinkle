@@ -130,30 +130,23 @@ fn row_folder(_settings: &Settings) -> ActionRow {
 
 
 fn row_usage(_settings: &Settings) -> ListBox {
-    let list = ListBox::new();
-    list.add_css_class("boxed-list");
+    let list = ListBox::builder()
+        .css_classes(["boxed-list"])
+        .build();
 
-    let bx = gtk4::Box::new(Orientation::Vertical, 2);
-    bx.set_margin_top(8);
-    bx.set_margin_start(24);
-    bx.set_margin_end(24);
-    bx.set_margin_bottom(8);
-
-    let layout = gtk4::Box::new(Orientation::Horizontal, 4);
-    layout.set_hexpand(true);
-
-
-    let label = Label::builder()
+    let title = Label::builder()
         .label("Usage")
         .halign(Align::Start)
         .css_classes(["heading"])
         .build();
 
-    let label2 = Label::builder()
+    let subtitle = Label::builder()
         .label("80% of 2,048 MB")
         .halign(Align::End)
         .hexpand(true)
         .css_classes(["dimmed", "numeric"])
+        .focusable(true)
+        .sensitive(true)
         .build();
 
     let button = ButtonContent::builder()
@@ -177,29 +170,38 @@ fn row_usage(_settings: &Settings) -> ListBox {
 
     bar.add_css_class("warning");
 
-    layout.append(&label);
-    layout.append(&label2);
-    layout.append(&button);
+    let horizontal = gtk4::Box::new(Orientation::Horizontal, 4);
+    horizontal.append(&title);
+    horizontal.append(&subtitle);
+    horizontal.append(&button);
 
-    bx.append(&layout);
-    bx.append(&bar);
+    let vertical = gtk4::Box::builder()
+        .orientation(Orientation::Vertical)
+        .spacing(2)
+        .margin_top(8)
+        .margin_start(24)
+        .margin_end(24)
+        .margin_bottom(8)
+        .build();
 
-    list.append(&bx);
+    vertical.append(&horizontal);
+    vertical.append(&bar);
+
+    list.append(&vertical);
     list
 }
 
 
 fn row_lfs(_settings: &Settings) -> ExpanderRow {
     let switch = Switch::builder()
-        .valign(Align::Center)
-        .vexpand(false)
         .active(true)
+        .valign(Align::Center)
         .build();
 
     let row = ExpanderRow::builder()
+        .expanded(false) // TODO: only expand by default if not default value
         .title("Large File Storage")
         .subtitle("Use Git LFS to track large files")
-        .expanded(false) // TODO: only expand by default if not default value
         .build();
 
     switch.bind_property("active", &row, "expanded").build();
@@ -211,15 +213,14 @@ fn row_lfs(_settings: &Settings) -> ExpanderRow {
 
 fn row_push(_settings: &Settings) -> ExpanderRow {
     let switch = Switch::builder()
-        .valign(Align::Center)
-        .vexpand(false)
         .active(true)
+        .valign(Align::Center)
         .build();
 
     let row = ExpanderRow::builder()
+        .expanded(false) // TODO: only expand by default if not default value
         .title("Push Notifications")
         .subtitle("Skip interval polling and sync immediately")
-        .expanded(false) // TODO: only expand by default if not default value
         .build();
 
     let image = image("folder-symbolic");

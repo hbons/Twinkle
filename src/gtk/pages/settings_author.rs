@@ -119,6 +119,7 @@ fn row_author(settings: &Settings) -> ActionRow {
 
     row.add_prefix(&avatar);
     row.add_suffix(&button);
+    row.set_activatable_widget(Some(&button));
     row
 }
 
