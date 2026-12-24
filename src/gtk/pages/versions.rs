@@ -42,7 +42,7 @@ pub fn page() -> StatusPage {
         list.append(&row_version(n));
     }
 
-    let page = StatusPage::builder()
+    StatusPage::builder()
         .icon_name("text-x-generic")
         .title("README.md")
         .tooltip_text("gnome-design/README.md")
@@ -51,53 +51,49 @@ pub fn page() -> StatusPage {
         .child(&list)
         .hexpand(false) // TODO: Still needed?
         .vexpand(true)
-        .build();
-
-    page
+        .build()
 }
 
 
 fn row_version(version: usize) -> ActionRow {
     let row = ActionRow::builder()
         .title("January 1 • 2027 • 14:32")
-        .subtitle("“This is a commit message”")
+        .subtitle_lines(1)
+        .subtitle("“This is a long commit message”")
+        .tooltip_text("“This is a long commit message”")
         .build();
 
     let avatar = Avatar::builder()
         .text(&version.to_string())
-        .size(24)
+        .size(28)
+        .text("Hylke Bons")
+        .show_initials(true)
+        .margin_start(4)
+        .tooltip_text("Hylke Bons • hello@planetpeanut.studio")
         .build();
 
-    let label = Label::builder()
+    let version = Label::builder()
         .label(&version.to_string())
         .css_classes(["numeric"])
-        .max_width_chars(128)
-        .justify(Justification::Center)
-        .ellipsize(EllipsizeMode::End)
         .width_request(32) // TODO: base on digits string length
         .build();
 
     row.add_suffix(&menu_button_new());
     row.add_prefix(&avatar);
-    row.add_prefix(&label);
+    row.add_prefix(&version);
     row
 }
 
 
-pub fn menu_button_new() -> MenuButton {
-    let button = MenuButton::new();
-    button.set_icon_name("view-more-symbolic");
-    button.add_css_class("flat");
-    button.set_vexpand(false);
-    button.set_valign(Align::Center);
-
-
+fn menu_button_new() -> MenuButton {
     let menu = Menu::new();
-    menu.append(Some("View"), Some("app.versions"));
-    menu.append(Some("Restore…"), Some("app.versions"));
+    menu.append(Some("Restore"), Some("app.versions"));
 
-    let popover = PopoverMenu::from_model(Some(&menu));
-
-    button.set_popover(Some(&popover));
-    button
+    MenuButton::builder()
+        .icon_name("view-more-symbolic")
+        .css_classes(["flat"])
+        .vexpand(false)
+        .valign(Align::Center)
+        .popover(&PopoverMenu::from_model(Some(&menu)))
+        .build()
 }
