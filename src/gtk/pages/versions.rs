@@ -7,21 +7,22 @@
 //   ～ Lovingly Handcrafted Code ～
 
 
+use gio::Menu;
+
 use gtk4::{
     pango::EllipsizeMode,
     Align,
-    Button,
     Justification,
     Label,
     ListBox,
     MenuButton,
+    PopoverMenu,
 };
 
 use libadwaita::prelude::*;
 use libadwaita::{
     ActionRow,
     Avatar,
-    EntryRow,
     StatusPage,
 };
 
@@ -37,15 +38,16 @@ pub fn page() -> StatusPage {
     let list = ListBox::new();
     list.add_css_class("boxed-list");
 
-    for n in (1..=16).rev() {
+    for n in (1..=1024).rev() {
         list.append(&row_version(n));
     }
 
     let page = StatusPage::builder()
         .icon_name("text-x-generic")
         .title("README.md")
-        // TODO: path
+        .tooltip_text("gnome-design/README.md")
         .description("4 authors  •  16 versions")
+        .margin_bottom(0)
         .child(&list)
         .hexpand(false) // TODO: Still needed?
         .vexpand(true)
@@ -57,7 +59,7 @@ pub fn page() -> StatusPage {
 
 fn row_version(version: usize) -> ActionRow {
     let row = ActionRow::builder()
-        .title("Jan 1, 2027 14:32")
+        .title("January 1 • 2027 • 14:32")
         .subtitle("“This is a commit message”")
         .build();
 
@@ -69,17 +71,33 @@ fn row_version(version: usize) -> ActionRow {
     let label = Label::builder()
         .label(&version.to_string())
         .css_classes(["numeric"])
-        .width_request(32)
+        .max_width_chars(128)
+        .justify(Justification::Center)
+        .ellipsize(EllipsizeMode::End)
+        .width_request(32) // TODO: base on digits string length
         .build();
 
-    let menu = MenuButton::builder()
-        .icon_name("view-more-symbolic")
-        .css_classes(["flat"])
-        .build();
-
-    row.add_suffix(&menu);
+    row.add_suffix(&menu_button_new());
     row.add_prefix(&avatar);
     row.add_prefix(&label);
-
     row
+}
+
+
+pub fn menu_button_new() -> MenuButton {
+    let button = MenuButton::new();
+    button.set_icon_name("view-more-symbolic");
+    button.add_css_class("flat");
+    button.set_vexpand(false);
+    button.set_valign(Align::Center);
+
+
+    let menu = Menu::new();
+    menu.append(Some("View"), Some("app.versions"));
+    menu.append(Some("Restore…"), Some("app.versions"));
+
+    let popover = PopoverMenu::from_model(Some(&menu));
+
+    button.set_popover(Some(&popover));
+    button
 }
