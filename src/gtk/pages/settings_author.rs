@@ -206,18 +206,15 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
 }
 
 
-fn row_fingerprint(
+fn row_fingerprint( // TODO: dedupe in _repository
     fingerprint: &str,
     title: Option<&str>,
 ) -> ActionRow {
-    let row = ActionRow::builder()
+    ActionRow::builder()
         .title(title.unwrap_or("Fingerprint"))
+        .css_classes(["monospace", "property"])
         .subtitle(fingerprint)
-        .build();
-
-    row.add_css_class("monospace");
-    row.add_css_class("property");
-    row
+        .build()
 }
 
 
