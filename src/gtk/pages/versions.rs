@@ -48,8 +48,9 @@ fn row_version(version: usize) -> ActionRow {
     let row = ActionRow::builder()
         .subtitle("“This is a long commit message”")
         .subtitle_lines(1)
-        .title("January 1 • 2027 • 14:32")
-        .tooltip_text("“This is a long commit message”")
+        .title("January 1 • 2027 • 14:32") // TODO: hide year if current year
+        .title_lines(1)
+        .tooltip_text("“This is as long commit message”")
         .build();
 
     let version = Label::builder()

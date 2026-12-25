@@ -10,7 +10,9 @@
 use std::error::Error;
 
 use gio::{
-    Menu, Settings, SimpleAction,
+    Menu,
+    Settings,
+    SimpleAction,
 };
 
 use gtk4::prelude::*;
@@ -69,16 +71,16 @@ pub fn window_new(
     let section = SidebarSection::new();
     // section.set_title(Some("gitlab.gnome.org")); // TODO: only show when there are multiple remotes
 
-    for _n in 1..8 {
+    for _n in 1..=3 {
         let item = SidebarItem::new("gnome-design");
         item.set_subtitle(Some("Last synced 14:11"));
-        item.set_icon_name(Some(&"folder"));
+        item.set_icon_name(Some(&"folder-symbolic"));
         // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
 
-        let icon = Image::from_icon_name("folder");
+        let icon = Image::from_icon_name("folder-symbolic");
         icon.set_pixel_size(16);
         icon.add_css_class("accent");
-        item.set_suffix(Some(&icon)); // not yet in libadwaita-rs (needs v1_10)
+        // item.set_prefix(Some(&icon)); // prefix not yet in libadwaita-rs (needs v1_10)
         section.append(item);
     }
 

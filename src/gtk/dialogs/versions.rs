@@ -23,7 +23,7 @@ pub fn show_dialog(parent: &Window) {
     let dialog = Dialog::new();
     dialog.set_title("Version History");
     dialog.set_content_height(480);
-    dialog.set_content_width(320);
+    dialog.set_content_width(360);
 
     let page = versions::page();
 
