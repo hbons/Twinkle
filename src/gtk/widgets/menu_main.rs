@@ -22,12 +22,19 @@ use libadwaita::Application;
 
 
 pub fn new(app: &Application) -> MenuButton {
-    let button = MenuButton::new();
-    button.set_icon_name("open-menu-symbolic");
-    button.set_tooltip_text(Some("Main Menu"));
+    let menu = Menu::new();
+    menu.append(Some("Preferences"), Some("app.preferences"));
+    menu.append(Some("Keyboard Shortcuts"), Some("app.preferences"));
+    menu.append(Some("About SparkleShare"), Some("app.about"));
 
-    let button_clone = button.clone();
+    let button = MenuButton::builder()
+        .icon_name("open-menu-symbolic")
+        .popover(&PopoverMenu::from_model(Some(&menu)))
+        .tooltip_text("Main Menu")
+        .build();
+
     let action = SimpleAction::new("open-menu", None);
+    let button_clone = button.clone();
 
     action.connect_activate(move |_, _| {
         button_clone.activate();
@@ -36,16 +43,5 @@ pub fn new(app: &Application) -> MenuButton {
     app.add_action(&action);
     app.set_accels_for_action("app.open-menu", &["F10"]);
 
-    let menu = Menu::new();
-    menu.append(Some("Preferences"), Some("app.preferences"));
-    menu.append(Some("Settings"), Some("app.settings"));
-    menu.append(Some("Versions"), Some("app.versions"));
-    // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
-    menu.append(Some("About SparkleShare"), Some("app.about"));
-    menu.append(Some("Close"), Some("app.about"));
-
-    let popover = PopoverMenu::from_model(Some(&menu));
-
-    button.set_popover(Some(&popover));
     button
 }

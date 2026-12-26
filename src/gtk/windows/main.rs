@@ -47,6 +47,7 @@ use crate::gtk::pages::{folder_missing, folder_sync, folder_sync_error, settings
 use crate::gtk::widgets::{
     menu_main,
     menu_sync,
+    menu_folder,
 };
 
 
@@ -62,8 +63,9 @@ pub fn window_new(
 
     let header = HeaderBar::new();
     header.set_widget_name("header_bar");
-    header.pack_start(&menu_sync::new(application));
-    header.pack_end(&menu_main::new(application));
+
+    // hd.pack_start(&menu_sync::new(application));
+    header.pack_end(&menu_folder::new());
 
     let split_view = NavigationSplitView::new();
     let sidebar = Sidebar::new();
@@ -110,35 +112,12 @@ pub fn window_new(
     window.add_css_class("flat");
 
 
-    // Wide layout: main content and side panel are horizontal.
-          let wide_box = gtk4::Box::new(Orientation::Horizontal, 0);
-          wide_box.append(&LayoutSlot::new("main"));
-          wide_box.append(&LayoutSlot::new("side"));
-
-          let wide = Layout::new(&wide_box);
-          wide.set_name(Some("wide"));
-
-          // Narrow layout: the same slots are stacked vertically.
-          let narrow_box = gtk4::Box::new(Orientation::Vertical, 0);
-          narrow_box.append(&LayoutSlot::new("main"));
-          narrow_box.append(&LayoutSlot::new("side"));
-
-          let narrow = Layout::new(&narrow_box);
-          narrow.set_name(Some("narrow"));
-
-          let view = MultiLayoutView::new();
-          view.add_layout(wide);
-          view.add_layout(narrow);
-
-          // Set the actual widgets for the slot IDs.
-          view.set_child("main", &Label::new(Some("Main content")));
-          view.set_child("side", &Label::new(Some("side content")));
-          view.set_layout_name("wide");
-
+    toolbar_view.set_content(Some(&folder_sync_error::page()));
 
     let nav_page2 =
         NavigationPage::builder()
-            .child(&folder_sync_error::page())
+            .child(&toolbar_view)
+            .title("gnome-design")
             // .child(&folder_sync::page())
             // .child(&folder_missing::page())
             // .child(&settings_author::page(&Settings::new("studio.planetpeanut.SparkleShare")))
