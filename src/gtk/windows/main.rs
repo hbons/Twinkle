@@ -41,6 +41,7 @@ use libadwaita::{
     SidebarSection,
     ToolbarStyle,
     ToolbarView,
+    WindowTitle,
 };
 
 use crate::gtk::pages::{folder_missing, folder_sync, folder_sync_error, settings_author};
@@ -116,8 +117,12 @@ pub fn window_new(
 
     toolbar_view.set_content(Some(&content));
     // toolbar_view.set_content(Some(&folder_sync_error::page()));
+    toolbar_view.set_top_bar_style(ToolbarStyle::RaisedBorder);
 
 
+    let title = WindowTitle::new("gnome-design", "✓ 14:32");
+    title.set_focusable(true);
+    header.set_title_widget(Some(&title));
 
     let nav_page2 =
         NavigationPage::builder()
