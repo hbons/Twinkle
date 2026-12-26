@@ -112,7 +112,12 @@ pub fn window_new(
     window.add_css_class("flat");
 
 
-    toolbar_view.set_content(Some(&folder_sync_error::page()));
+    let content = crate::gtk::widgets::content::content_new().unwrap();
+
+    toolbar_view.set_content(Some(&content));
+    // toolbar_view.set_content(Some(&folder_sync_error::page()));
+
+
 
     let nav_page2 =
         NavigationPage::builder()

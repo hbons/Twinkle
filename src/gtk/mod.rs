@@ -40,6 +40,8 @@ pub mod pages {
 }
 
 pub mod widgets {
+    pub mod content;
+    pub mod item;
     pub mod menu_file;
     pub mod menu_folder;
     pub mod menu_main;
