@@ -7,15 +7,17 @@
 
 use std::error::Error;
 
+use gio::ListStore;
+
 use gtk4::prelude::*;
 use gtk4::{
+    glib::BoxedAnyObject,
     ColumnView,
     ColumnViewColumn,
     ListTabBehavior,
     ScrolledWindow,
     SignalListItemFactory,
     SingleSelection,
-    StringList,
 };
 
 use super::item::{
@@ -24,32 +26,56 @@ use super::item::{
 };
 
 
-#[derive(PartialEq, Eq)]
-pub enum ColumnId {
-    Status,
-    Path,
-    Size,
-    LFS,
-    Version,
-    Avatar,
-    LastSync,
-    Menu,
-}
-
-pub struct ColumnInfo {
-    title: Option<String>,
-    align_right: bool,
-    // widget: impl WidgetImpl, // label/image/button
+// TODO: move to models/
+pub struct FileModel {
+    pub status: String,
+    pub path: String,
+    pub size: usize,
+    pub lfs: bool,
+    pub version: usize,
+    pub author: String,
+    pub last_sync: String,
 }
 
 
 pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
-    let model = StringList::new(&["Path", "2", "3"]);
-    model.append("4");
-    model.append("4");
-    model.append("4");
-    model.append("4");
-    model.append("4");
+    let model = ListStore::new::<BoxedAnyObject>();
+
+    model.append(&BoxedAnyObject::new(
+        FileModel {
+            status: "bla".into(),
+            path: "/".into(),
+            size: 2424,
+            lfs: true,
+            version: 1,
+            author: "dsfdsfds".into(),
+            last_sync: "ffdvf".into(),
+        }
+    ));
+
+    model.append(&BoxedAnyObject::new(
+        FileModel {
+            status: "bla".into(),
+            path: "/".into(),
+            size: 2424,
+            lfs: true,
+            version: 1,
+            author: "dsfdsfds".into(),
+            last_sync: "ffdvf".into(),
+        }
+    ));
+
+    model.append(&BoxedAnyObject::new(
+        FileModel {
+            status: "bla".into(),
+            path: "/".into(),
+            size: 2424,
+            lfs: true,
+            version: 1,
+            author: "dsfdsfds".into(),
+            last_sync: "ffdvf".into(),
+        }
+    ));
 
     let selection = SingleSelection::new(Some(model));
 
@@ -61,26 +87,26 @@ pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
         .reorderable(false)
         .show_column_separators(false)
         .show_row_separators(true)
-        // .single_click_activate(true)
         .tab_behavior(ListTabBehavior::Cell)
         .hexpand(true)
         .halign(gtk4::Align::Fill)
         .build();
 
+    // TODO create different factories here
+
     let columns = &[
-        ColumnId::Status,
-        ColumnId::Path,
-        ColumnId::Size,
-        ColumnId::LFS,
-        ColumnId::Version,
-        ColumnId::Avatar,
-        ColumnId::LastSync,
-        ColumnId::Menu,
+        ColumnViewColumn::new(Some("status"), icon_factory),
+        ColumnViewColumn::new(Some("file"), label_factory),
+        ColumnViewColumn::new(Some("size"), label_factory),
+        ColumnViewColumn::new(Some("lfs"), icon_factory),
+        ColumnViewColumn::new(Some("version"), label_factory),
+        ColumnViewColumn::new(Some("avatar"), avatar_factory),
+        ColumnViewColumn::new(Some("last_sync"), label_factory),
+        ColumnViewColumn::new(Some("menu"), menu_factory),
     ];
 
     for (column_index, id) in columns.iter().enumerate() {
         let is_last_column = column_index == columns.len() - 1;
-
         let factory = SignalListItemFactory::new();
 
         factory.connect_setup(move |_factory, obj| {
@@ -107,13 +133,13 @@ pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
             ColumnId::LFS |
             ColumnId::Avatar |
             ColumnId::Menu => view_column.set_title(Some("")),
-            ColumnId::Path => view_column.set_title(Some("File")),
+            ColumnId::File => view_column.set_title(Some("File")),
             ColumnId::Size => view_column.set_title(Some("Size")),
             ColumnId::Version => view_column.set_title(Some("Version")),
             ColumnId::LastSync => view_column.set_title(Some("Last Sync")),
         };
 
-        if *id == ColumnId::Path {
+        if *id == ColumnId::File {
             view_column.set_fixed_width(200);
         }
 
@@ -123,11 +149,11 @@ pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
     column_view.set_widget_name("column_view");
     column_view.grab_focus();
 
-    let scrolled_window = ScrolledWindow::new();
-    scrolled_window.set_child(Some(&column_view));
-    scrolled_window.set_widget_name("content");
-    scrolled_window.set_vexpand(true);
-    // scrolled_window.set_sensitive(false); // TODO: Disable when file changed
+    let scrolled_window = ScrolledWindow::builder()
+        .child(&column_view)
+        .name("content")
+        .vexpand(true)
+        .build();
 
     Ok(scrolled_window)
 }

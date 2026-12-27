@@ -9,13 +9,15 @@ use std::error::Error;
 
 use gtk4::prelude::*;
 use gtk4::{
-    // glib::BoxedAnyObject,
+    glib::BoxedAnyObject,
     glib::Object,
     // pango::EllipsizeMode,
     // Align,
     Label,
     ListItem,
 };
+
+use super::content::FileModel;
 
 
 // U+25C7 "White Diamond"
@@ -50,18 +52,21 @@ pub fn bind_list_item(
         .downcast_ref::<ListItem>()
         .ok_or("Object is not a gtk4::ListItem")?;
 
-    // let boxed = list_item
-    //     .item()
-    //     .and_downcast::<BoxedAnyObject>()
-    //     .ok_or("Object is not a glib::BoxedAnyObject")?;
+    // dbg!(&list_item.item());
+
+    let boxed = list_item
+        .item()
+        .and_downcast::<BoxedAnyObject>()
+        .ok_or("Object is not a glib::BoxedAnyObject")?;
 
     let label = list_item
         .child()
         .and_downcast::<Label>()
         .ok_or("Object is not a gtk4::Label")?;
 
+    let file_model = boxed.borrow::<FileModel>();
 
-    let text = column_index.to_string();
+    let text = file_model.author.to_string();
 
     // Possible cell reuse
     if label.text() != text {
@@ -88,3 +93,10 @@ pub fn bind_list_item(
 
     Ok(())
 }
+
+
+// TODO:
+// icon_factory
+// label_factory
+// avatar_factory
+// menu_factory
