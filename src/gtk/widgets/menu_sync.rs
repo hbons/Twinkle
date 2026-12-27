@@ -25,7 +25,6 @@ pub fn new(app: &Application) -> MenuButton {
     let button = MenuButton::new();
     button.set_icon_name("list-add-symbolic");
     button.set_tooltip_text(Some("Add"));
-    button.set_always_show_arrow(true);
 
     let button_clone = button.clone();
 
