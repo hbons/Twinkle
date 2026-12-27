@@ -76,8 +76,9 @@ pub fn window_new(
 
     for _n in 1..=3 {
         let item = SidebarItem::new("gnome-design");
-        item.set_subtitle(Some("Last synced 14:11"));
+        item.set_subtitle(Some("✓ 14:11"));
         item.set_icon_name(Some(&"folder-symbolic"));
+        item.set_tooltip(Some("git@github.com:hbons/gnome-design"));
         // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
 
         let icon = Image::from_icon_name("folder-symbolic");
@@ -121,7 +122,8 @@ pub fn window_new(
 
 
     let title = WindowTitle::new("gnome-design", "✓ 14:32");
-    title.set_focusable(true);
+    // header.set_tooltip(Some("git@github.com:hbons/gnome-design"));
+
     header.set_title_widget(Some(&title));
 
     let nav_page2 =

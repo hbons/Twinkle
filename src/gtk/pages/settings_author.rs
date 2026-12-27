@@ -222,7 +222,7 @@ fn row_sign_commits(_settings: &Settings) -> SwitchRow {
     SwitchRow::builder()
         .title("Sign Commits")
         .subtitle("Let others verify you are the author")
-        .active(true)
+        .active(false)
         .build()
 }
 
