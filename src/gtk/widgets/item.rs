@@ -1,8 +1,10 @@
-//   Bobby, browse SQLite files
-//   Copyright (C) 2025  Hylke Bons (hello@planetpeanut.studio)
+//   SparkleShare, sync files with Git
+//   Copyright (C) 2026  Hylke Bons (hello@planetpeanut.studio)
 //
 //   This program is free software: you can redistribute it and/or modify it
 //   under the terms of the GNU General Public License v3 or any later version.
+
+//   ～ Lovingly Handcrafted Code ～
 
 
 use std::error::Error;
@@ -45,7 +47,6 @@ pub fn setup_list_item(obj: &Object) -> Result<(), Box<dyn Error>> {
 
 pub fn bind_list_item(
     obj: &Object,
-    column_index: &str,
 ) -> Result<(), Box<dyn Error>>
 {
     let list_item = obj
@@ -84,12 +85,12 @@ pub fn bind_list_item(
         // }
     }
 
-    let name = column_index.to_string();
-
-    // Possible cell reuse
-    if label.widget_name() != name {
-        label.set_widget_name(&name);
-    }
+//     let name = column_index.to_string();
+//
+//     // Possible cell reuse
+//     if label.widget_name() != name {
+//         label.set_widget_name(&name);
+//     }
 
     Ok(())
 }

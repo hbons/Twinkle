@@ -40,6 +40,12 @@ pub mod pages {
 }
 
 pub mod widgets {
+    pub mod factories {
+        pub mod avatar;
+        pub mod icon;
+        pub mod label;
+        pub mod menu;
+    }
     pub mod content;
     pub mod item;
     pub mod menu_file;
