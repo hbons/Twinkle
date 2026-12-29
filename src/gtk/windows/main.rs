@@ -78,7 +78,7 @@ pub fn window_new(
         let item = SidebarItem::new("gnome-design");
         item.set_subtitle(Some("✓ Yesterday"));
         item.set_icon_name(Some(&"folder-symbolic"));
-        item.set_tooltip(Some("git@github.com:hbons/gnome-design"));
+        item.set_tooltip(Some("~/SparkleShare/gnome-design\ngit@github.com:hbons/gnome-design"));
         // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
         let icon = Image::from_icon_name("folder-symbolic");
         icon.set_pixel_size(24);
@@ -97,7 +97,7 @@ pub fn window_new(
         let item = SidebarItem::new("stuff");
         item.set_subtitle(Some("✓ 14:11"));
         item.set_icon_name(Some(&"folder-symbolic"));
-        item.set_tooltip(Some("git@github.com:hbons/gnome-design"));
+        item.set_tooltip(Some("~/SparkleShare/gnome-design\ngit@github.com:hbons/gnome-design"));
         // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
         let icon = Image::from_icon_name("folder-symbolic");
         icon.set_pixel_size(24);
@@ -110,7 +110,7 @@ pub fn window_new(
 
     let hd = HeaderBar::new();
     hd.set_widget_name("header_bar");
-    hd.pack_start(&menu_sync::new(application));
+    hd.pack_start(&menu_sync::new());
     hd.pack_end(&menu_main::new(application));
 
     let tv = ToolbarView::new();

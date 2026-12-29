@@ -52,7 +52,8 @@ fn item_setup(
         .ok_or("Object is not a gtk4::ListItem")?;
 
     let icon = Image::builder()
-        .icon_name("text-x-generic")
+        // .icon_name("text-x-generic-symbolic")
+        .icon_name("audio-x-generic-symbolic")
         .pixel_size(16)
         .build();
 
@@ -63,7 +64,8 @@ fn item_setup(
 
     if column == Column::LFS {
         icon.add_css_class("dimmed");
-        icon.set_icon_name(Some("dialog-information"));
+        // icon.set_icon_name(Some("dialog-information"));
+        icon.set_icon_name(Some("package-x-generic-symbolic"));
         icon.set_tooltip_text(Some("Large File Storage"));
     }
 

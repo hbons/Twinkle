@@ -36,5 +36,6 @@ pub fn new() -> MenuButton {
     MenuButton::builder()
         .icon_name("view-more-symbolic")
         .popover(&PopoverMenu::from_model(Some(&menu)))
+        .tooltip_text("Folder Menu")
         .build()
 }

@@ -7,14 +7,12 @@
 //   ～ Lovingly Handcrafted Code ～
 
 
-use std::error::Error;
 use std::path::PathBuf;
 
 use gio::ListStore;
 
 use gtk4::{
     glib::BoxedAnyObject,
-    Align,
     ColumnView,
     ColumnViewColumn,
     ListTabBehavior,
@@ -114,8 +112,8 @@ pub fn content_new() -> ScrolledWindow {
             .build(),
     ];
 
-    for c in columns {
-        column_view.append_column(&c);
+    for col in columns {
+        column_view.append_column(&col);
     }
 
     ScrolledWindow::builder()

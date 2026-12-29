@@ -111,7 +111,7 @@ fn item_bind(
         },
         Column::Size => {
             label.add_css_class("dimmed");
-            format!("{:.1} KB", ((file_model.size as f64 / 1024.0) as f64)).to_string()
+            format!("{:.1} kB", ((file_model.size as f64 / 1024.0) as f64)).to_string()
         },
         Column::Version => {
             label.add_css_class("dimmed");

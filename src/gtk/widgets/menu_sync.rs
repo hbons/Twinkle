@@ -7,42 +7,22 @@
 //   ～ Lovingly Handcrafted Code ～
 
 
-use gio::{
-    Menu,
-    SimpleAction,
-};
+use gio::Menu;
 
-use gtk4::prelude::*;
 use gtk4::{
     MenuButton,
     PopoverMenu,
 };
 
-use libadwaita::Application;
 
-
-pub fn new(app: &Application) -> MenuButton {
-    let button = MenuButton::new();
-    button.set_icon_name("list-add-symbolic");
-    button.set_tooltip_text(Some("Add"));
-
-    let button_clone = button.clone();
-
-    let action = SimpleAction::new("open-menu", None);
-
-    action.connect_activate(move |_, _| {
-        button_clone.activate();
-    });
-
-    app.add_action(&action);
-
+pub fn new() -> MenuButton {
     let menu = Menu::new();
     menu.append(Some("_Remote Repository…"), Some("app.setup"));
     menu.append(Some("_Local Folder…"), Some("app.setup"));
 
-    button.set_popover(
-        Some(&PopoverMenu::from_model(Some(&menu)))
-    );
-
-    button
+    MenuButton::builder()
+        .icon_name("list-add-symbolic")
+        .popover(&PopoverMenu::from_model(Some(&menu)))
+        .tooltip_text("Set Up Sync")
+        .build()
 }
