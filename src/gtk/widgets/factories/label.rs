@@ -8,6 +8,7 @@
 
 
 use std::error::Error;
+use std::path::Path;
 
 use gtk4::prelude::*;
 use gtk4::{
@@ -59,8 +60,13 @@ fn label_item_setup(
         .use_markup(true)
         .build();
 
-    if column == Column::Size || column == Column::Version {
+    if column == Column::Size {
         label.set_halign(Align::End);
+        label.add_css_class("numeric");
+    }
+
+    if column == Column::Version {
+        label.set_halign(Align::Center);
         label.add_css_class("numeric");
     }
 
@@ -98,7 +104,10 @@ pub fn label_item_bind(
     // check column type here and use right field
     // label.set_text(&file_model.path.to_string_lossy());
     let text = match column {
-        Column::File => file_model.path.to_string_lossy().to_string(),
+        Column::File => {
+            label.set_tooltip_text(Some(&file_model.path.to_string_lossy().to_string()));
+            file_model.path.to_string_lossy().to_string()
+        },
         Column::Size => {
             label.add_css_class("dimmed");
             format!("{:.1} KB", ((file_model.size as f64 / 1024.0) as f64)).to_string()

@@ -49,7 +49,7 @@ pub struct FileModel {
 }
 
 
-pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
+pub fn content_new() -> ScrolledWindow {
     let column_view = ColumnView::builder()
         .enable_rubberband(true)
         .focusable(true)
@@ -60,8 +60,6 @@ pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
         .show_column_separators(false)
         .show_row_separators(true)
         .tab_behavior(ListTabBehavior::Cell)
-        .hexpand(true)
-        .halign(Align::Fill)
         .build();
 
     let columns = &[
@@ -116,17 +114,15 @@ pub fn content_new() -> Result<ScrolledWindow, Box<dyn Error>> {
             .build(),
     ];
 
-    for column in columns {
-        column_view.append_column(&column);
+    for c in columns {
+        column_view.append_column(&c);
     }
 
-    let scrolled_window = ScrolledWindow::builder()
+    ScrolledWindow::builder()
         .child(&column_view)
         .name("content")
         .vexpand(true)
-        .build();
-
-    Ok(scrolled_window)
+        .build()
 }
 
 

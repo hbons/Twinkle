@@ -72,22 +72,39 @@ pub fn window_new(
     let sidebar = Sidebar::new();
 
     let section = SidebarSection::new();
-    // section.set_title(Some("gitlab.gnome.org")); // TODO: only show when there are multiple remotes
+    section.set_title(Some("gitlab.gnome.org")); // TODO: only show when there are multiple remotes?
 
     for _n in 1..=3 {
         let item = SidebarItem::new("gnome-design");
+        item.set_subtitle(Some("✓ Yesterday"));
+        item.set_icon_name(Some(&"folder-symbolic"));
+        item.set_tooltip(Some("git@github.com:hbons/gnome-design"));
+        // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
+        let icon = Image::from_icon_name("folder-symbolic");
+        icon.set_pixel_size(24);
+        icon.add_css_class("accent");
+        // item.set_prefix(Some(&icon)); // prefix not yet in libadwaita-rs (needs v1_10)
+        section.append(item);
+
+    }
+
+    sidebar.append(section);
+
+    let section = SidebarSection::new();
+    section.set_title(Some("github.com")); // TODO: only show when there are multiple remotes?
+
+    for _n in 1..=3 {
+        let item = SidebarItem::new("stuff");
         item.set_subtitle(Some("✓ 14:11"));
         item.set_icon_name(Some(&"folder-symbolic"));
         item.set_tooltip(Some("git@github.com:hbons/gnome-design"));
         // item.set_tooltip(Some(&"git@github.com:hbons/SparkleShare"));
-
         let icon = Image::from_icon_name("folder-symbolic");
-        icon.set_pixel_size(16);
+        icon.set_pixel_size(24);
         icon.add_css_class("accent");
         // item.set_prefix(Some(&icon)); // prefix not yet in libadwaita-rs (needs v1_10)
         section.append(item);
     }
-
 
     sidebar.append(section);
 
@@ -114,7 +131,7 @@ pub fn window_new(
     window.add_css_class("flat");
 
 
-    let content = crate::gtk::widgets::content::content_new().unwrap();
+    let content = crate::gtk::widgets::content::content_new();
 
     toolbar_view.set_content(Some(&content));
     // toolbar_view.set_content(Some(&folder_sync_error::page()));
@@ -122,7 +139,6 @@ pub fn window_new(
 
 
     let title = WindowTitle::new("gnome-design", "✓ 14:32");
-    // header.set_tooltip(Some("git@github.com:hbons/gnome-design"));
 
     header.set_title_widget(Some(&title));
 
@@ -192,10 +208,10 @@ pub fn main_menu_new(app: &Application) -> MenuButton {
     menu.append(Some("About SparkleShare"), Some("app.about"));
     menu.append(Some("Close"), Some("app.about"));
 
-
     button.set_popover(
         Some(&PopoverMenu::from_model(Some(&menu)))
     );
+
     button
 }
 
