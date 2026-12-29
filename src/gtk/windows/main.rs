@@ -138,7 +138,7 @@ pub fn window_new(
     toolbar_view.set_top_bar_style(ToolbarStyle::RaisedBorder);
 
 
-    let title = WindowTitle::new("gnome-design", "✓ 14:32");
+    let title = WindowTitle::new("gnome-design", "✓ 14:32 • Synced");
 
     header.set_title_widget(Some(&title));
 

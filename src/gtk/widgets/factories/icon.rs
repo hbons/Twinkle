@@ -33,7 +33,7 @@ pub fn new(column: Column) -> SignalListItemFactory {
 
     let column2 = column.clone();
     factory.connect_bind(move |_factory, obj| {
-        if let Err(e) = item_bind(obj, column2.clone()) {
+        if let Err(e) = item_bind(obj) {
             eprintln!("Failed to bind index list item: {e}");
         }
     });
@@ -77,7 +77,6 @@ fn item_setup(
 
 fn item_bind(
     obj: &Object,
-    column: Column,
 ) -> Result<(), Box<dyn Error>>
 {
     let item = obj
@@ -94,10 +93,8 @@ fn item_bind(
         .and_downcast::<Image>()
         .ok_or("Object is not a gtk4::Image")?;
 
-    // let file_model = boxed.borrow::<FileModel>();
-
-    // icon.set_icon_name(Some("folder"));
-    // TODO: Possible cell reuse
+    let file_model = boxed.borrow::<FileModel>();
+    icon.set_visible(file_model.lfs);
 
     Ok(())
 }
