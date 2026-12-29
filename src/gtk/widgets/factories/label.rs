@@ -61,18 +61,19 @@ fn item_setup(
         .use_markup(true)
         .build();
 
-    if column == Column::Size {
-        label.set_halign(Align::End);
-        label.add_css_class("numeric");
-    }
-
-    if column == Column::Version {
-        label.set_halign(Align::Center);
-        label.add_css_class("numeric");
-    }
-
-    if column == Column::LastSync {
-        label.add_css_class("numeric");
+    match column {
+        Column::Size => {
+            label.set_halign(Align::End);
+            label.add_css_class("numeric");
+        },
+        Column::Version => {
+            label.set_halign(Align::Center);
+            label.add_css_class("numeric");
+        },
+        Column::LastSync => {
+            label.add_css_class("numeric");
+        },
+        _ => (),
     }
 
     item.set_child(Some(&label));
@@ -102,8 +103,7 @@ fn item_bind(
 
     let file_model = boxed.borrow::<FileModel>();
 
-    // check column type here and use right field
-    // label.set_text(&file_model.path.to_string_lossy());
+    // TODO
     let text = match column {
         Column::File => {
             label.set_tooltip_text(Some(&file_model.path.to_string_lossy().to_string()));
@@ -121,7 +121,7 @@ fn item_bind(
             label.set_tooltip_text(Some(&file_model.last_sync.to_string()));
             file_model.last_sync.to_string()
         },
-        _ => "".to_string(),
+        _ => "".to_string()
     };
 
     label.set_markup(&text);
