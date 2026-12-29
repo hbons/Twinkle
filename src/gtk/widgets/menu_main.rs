@@ -24,7 +24,7 @@ use libadwaita::Application;
 pub fn new(app: &Application) -> MenuButton {
     let menu = Menu::new();
     menu.append(Some("Preferences"), Some("app.preferences"));
-    menu.append(Some("Keyboard Shortcuts"), Some("app.preferences"));
+    // menu.append(Some("Keyboard Shortcuts"), Some("app.shortcuts"));
     menu.append(Some("About SparkleShare"), Some("app.about"));
 
     let button = MenuButton::builder()

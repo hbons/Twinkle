@@ -25,13 +25,13 @@ pub fn new() -> SignalListItemFactory {
     let factory = SignalListItemFactory::new();
 
     factory.connect_setup(move |_factory, obj| {
-        if let Err(e) = menu_item_setup(obj) {
+        if let Err(e) = item_setup(obj) {
             eprintln!("Failed to set up list item: {e}");
         }
     });
 
     factory.connect_bind(move |_factory, obj| {
-        if let Err(e) = menu_item_bind(obj) {
+        if let Err(e) = item_bind(obj) {
             eprintln!("Failed to bind index list item: {e}");
         }
     });
@@ -40,20 +40,15 @@ pub fn new() -> SignalListItemFactory {
 }
 
 
-fn menu_item_setup(obj: &Object) -> Result<(), Box<dyn Error>> {
+fn item_setup(obj: &Object) -> Result<(), Box<dyn Error>> {
     let item = obj
         .downcast_ref::<ListItem>()
         .ok_or("Object is not a gtk4::ListItem")?;
 
     let button = MenuButton::builder()
         .icon_name("view-more-symbolic")
+        .tooltip_text("File Menu")
         .css_classes(["flat"])
-        .margin_bottom(0)
-        .margin_end(0)
-        .margin_top(0)
-        .margin_start(0)
-        .valign(gtk4::Align::Center)
-        .vexpand(false)
         .build();
 
     item.set_child(Some(&button));
@@ -62,8 +57,7 @@ fn menu_item_setup(obj: &Object) -> Result<(), Box<dyn Error>> {
 }
 
 
-
-pub fn menu_item_bind(obj: &Object) -> Result<(), Box<dyn Error>>
+fn item_bind(obj: &Object) -> Result<(), Box<dyn Error>>
 {
     let item = obj
         .downcast_ref::<ListItem>()
@@ -77,7 +71,7 @@ pub fn menu_item_bind(obj: &Object) -> Result<(), Box<dyn Error>>
     let button = item
         .child()
         .and_downcast::<MenuButton>()
-        .ok_or("Object is not a gtk4::Image")?;
+        .ok_or("Object is not a gtk4::MenuButton")?;
 
     // let file_model = boxed.borrow::<FileModel>();
 

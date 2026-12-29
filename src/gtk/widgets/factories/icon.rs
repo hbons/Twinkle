@@ -13,8 +13,6 @@ use gtk4::prelude::*;
 use gtk4::{
     glib::BoxedAnyObject,
     glib::Object,
-    // pango::EllipsizeMode,
-    // Align,
     Image,
     ListItem,
     SignalListItemFactory,
@@ -28,14 +26,14 @@ pub fn new(column: Column) -> SignalListItemFactory {
 
     let column1 = column.clone();
     factory.connect_setup(move |_factory, obj| {
-        if let Err(e) = icon_item_setup(obj, column1.clone()) {
+        if let Err(e) = item_setup(obj, column1.clone()) {
             eprintln!("Failed to set up list item: {e}");
         }
     });
 
     let column2 = column.clone();
     factory.connect_bind(move |_factory, obj| {
-        if let Err(e) = icon_item_bind(obj, column2.clone()) {
+        if let Err(e) = item_bind(obj, column2.clone()) {
             eprintln!("Failed to bind index list item: {e}");
         }
     });
@@ -44,17 +42,18 @@ pub fn new(column: Column) -> SignalListItemFactory {
 }
 
 
-fn icon_item_setup(obj: &Object, column: Column) -> Result<(), Box<dyn Error>> {
+fn item_setup(
+    obj: &Object,
+    column: Column,
+) -> Result<(), Box<dyn Error>>
+{
     let item = obj
         .downcast_ref::<ListItem>()
         .ok_or("Object is not a gtk4::ListItem")?;
 
     let icon = Image::builder()
         .icon_name("text-x-generic")
-        .margin_bottom(0)
-        .margin_end(0)
-        .margin_top(0)
-        .margin_start(0)
+        .pixel_size(16)
         .build();
 
     if column == Column::Status {
@@ -74,8 +73,10 @@ fn icon_item_setup(obj: &Object, column: Column) -> Result<(), Box<dyn Error>> {
 }
 
 
-
-pub fn icon_item_bind(obj: &Object, column: Column) -> Result<(), Box<dyn Error>>
+fn item_bind(
+    obj: &Object,
+    column: Column,
+) -> Result<(), Box<dyn Error>>
 {
     let item = obj
         .downcast_ref::<ListItem>()

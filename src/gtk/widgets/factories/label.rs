@@ -24,19 +24,20 @@ use gtk4::{
 use crate::gtk::widgets::content::FileModel;
 use super::super::content::Column;
 
+
 pub fn new(column: Column) -> SignalListItemFactory {
     let factory = SignalListItemFactory::new();
 
     let column1 = column.clone();
     factory.connect_setup(move |_factory, obj| {
-        if let Err(e) = label_item_setup(obj, column1.clone()) {
+        if let Err(e) = item_setup(obj, column1.clone()) {
             eprintln!("Failed to set up list item: {e}");
         }
     });
 
     let column2 = column.clone();
     factory.connect_bind(move |_factory, obj| {
-        if let Err(e) = label_item_bind(obj, column2.clone()) {
+        if let Err(e) = item_bind(obj, column2.clone()) {
             eprintln!("Failed to bind index list item: {e}");
         }
     });
@@ -45,7 +46,7 @@ pub fn new(column: Column) -> SignalListItemFactory {
 }
 
 
-fn label_item_setup(
+fn item_setup(
     obj: &Object,
     column: Column,
 ) -> Result<(), Box<dyn Error>>
@@ -80,7 +81,7 @@ fn label_item_setup(
 }
 
 
-pub fn label_item_bind(
+fn item_bind(
     obj: &Object,
     column: Column,
 ) -> Result<(), Box<dyn Error>>

@@ -14,7 +14,6 @@ use gtk4::{
     glib::BoxedAnyObject,
     glib::Object,
     ListItem,
-    MenuButton,
     SignalListItemFactory,
 };
 
@@ -27,13 +26,13 @@ pub fn new() -> SignalListItemFactory {
     let factory = SignalListItemFactory::new();
 
     factory.connect_setup(move |_factory, obj| {
-        if let Err(e) = menu_item_setup(obj) {
+        if let Err(e) = item_setup(obj) {
             eprintln!("Failed to set up list item: {e}");
         }
     });
 
     factory.connect_bind(move |_factory, obj| {
-        if let Err(e) = menu_item_bind(obj) {
+        if let Err(e) = item_bind(obj) {
             eprintln!("Failed to bind index list item: {e}");
         }
     });
@@ -42,19 +41,14 @@ pub fn new() -> SignalListItemFactory {
 }
 
 
-fn menu_item_setup(obj: &Object) -> Result<(), Box<dyn Error>> {
+fn item_setup(obj: &Object) -> Result<(), Box<dyn Error>> {
     let item = obj
         .downcast_ref::<ListItem>()
         .ok_or("Object is not a gtk4::ListItem")?;
 
     let avatar = Avatar::builder()
-        .size(24)
-        .margin_bottom(0)
-        .margin_end(0)
-        .margin_top(0)
-        .margin_start(0)
         .show_initials(true)
-        // .icon_name("view-more-symbolic")
+        .size(24)
         .build();
 
     item.set_child(Some(&avatar));
@@ -63,9 +57,7 @@ fn menu_item_setup(obj: &Object) -> Result<(), Box<dyn Error>> {
 }
 
 
-
-pub fn menu_item_bind(obj: &Object) -> Result<(), Box<dyn Error>>
-{
+fn item_bind(obj: &Object) -> Result<(), Box<dyn Error>> {
     let item = obj
         .downcast_ref::<ListItem>()
         .ok_or("Object is not a gtk4::ListItem")?;
@@ -78,7 +70,7 @@ pub fn menu_item_bind(obj: &Object) -> Result<(), Box<dyn Error>>
     let avatar = item
         .child()
         .and_downcast::<Avatar>()
-        .ok_or("Object is not a libadwaita::Avatar")?; // TODO: dedupe this stuff
+        .ok_or("Object is not a libadwaita::Avatar")?;
 
     let file_model = boxed.borrow::<FileModel>();
     avatar.set_text(Some(&file_model.author));
