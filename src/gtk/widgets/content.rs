@@ -142,7 +142,7 @@ fn get_model() -> ListStore {
     model.append(&BoxedAnyObject::new(
         FileModel {
             status: "bla2".into(),
-            path: ".gitignore".into(),
+            path: "text-x-generic-symbolic.svg".into(),
             size: 22424,
             lfs: true,
             version: 12,
@@ -154,7 +154,7 @@ fn get_model() -> ListStore {
     model.append(&BoxedAnyObject::new(
         FileModel {
             status: "bla3".into(),
-            path: "Cargo.toml".into(),
+            path: "Warez.exe".into(),
             size: 2524,
             lfs: false,
             version: 1,
@@ -190,24 +190,24 @@ fn get_model() -> ListStore {
     model.append(&BoxedAnyObject::new(
         FileModel {
             status: "bla5".into(),
-            path: "stuff3.zip".into(),
-            size: 3464,
+            path: "The Lighting of the Beacons.mp3".into(),
+            size: 6424000,
             lfs: true,
-            version: 42,
-            author: "Jakub Steiner".into(),
-            last_sync: "August 15".into(),
+            version: 1,
+            author: "Hylke Bons".into(),
+            last_sync: "2025".into(),
         }
     ));
 
     model.append(&BoxedAnyObject::new(
         FileModel {
             status: "bla5".into(),
-            path: "stuff2.zip".into(),
-            size: 6424,
-            lfs: false,
-            version: 1,
-            author: "Hylke Bons".into(),
-            last_sync: "2025".into(),
+            path: "The Martian.mp4".into(),
+            size: 3464,
+            lfs: true,
+            version: 42,
+            author: "Jakub Steiner".into(),
+            last_sync: "August 15".into(),
         }
     ));
 

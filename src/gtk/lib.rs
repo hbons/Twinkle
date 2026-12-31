@@ -25,7 +25,13 @@ use crate::gui::Gui;
 
 
 use gio::ApplicationFlags;
+
 use gtk4::prelude::*;
+use gtk4::{
+    gdk::Display,
+    IconTheme,
+};
+
 use libadwaita::Application;
 
 // use crate::app::App;
@@ -69,6 +75,11 @@ impl Gui for Runtime {
         });
 
         app.connect_activate(|app| {
+            let display = Display::default().unwrap(); // TODO
+            let theme = IconTheme::for_display(&display);
+            theme.add_resource_path("/studio/planetpeanut/SparkleShare/icons");
+            // TODO: add .gresource file with the icons
+
             if let Some(window) = app.active_window() {
                 window.present();
             } else if let Ok(window) = window_new(app) {

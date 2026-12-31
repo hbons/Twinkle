@@ -62,6 +62,16 @@ pub fn window_new(
         .default_height(540)
         .build();
 
+
+
+    let path = "/studio/planetpeanut/SparkleShare/audio-x-generic-symbolic.svg";
+
+    match gio::resources_lookup_data(path, gio::ResourceLookupFlags::NONE) {
+        Ok(_) => println!("Resource found: {path}"),
+        Err(err) => eprintln!("Not found: {err}"),
+    }
+
+
     let header = HeaderBar::new();
     header.set_widget_name("header_bar");
 

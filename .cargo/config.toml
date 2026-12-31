@@ -1,2 +1,3 @@
 [env]
 GSETTINGS_SCHEMA_DIR = "./data"
+G_RESOURCE_OVERLAYS = "/studio/planetpeanut/SparkleShare/icons=/Users/hbons/Projects/Twinkle/data/icons/hicolor/symbolic/ui"

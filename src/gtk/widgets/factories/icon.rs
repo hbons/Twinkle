@@ -8,6 +8,7 @@
 
 
 use std::error::Error;
+use std::path::Path;
 
 use gtk4::prelude::*;
 use gtk4::{
@@ -33,7 +34,7 @@ pub fn new(column: Column) -> SignalListItemFactory {
 
     let column2 = column.clone();
     factory.connect_bind(move |_factory, obj| {
-        if let Err(e) = item_bind(obj) {
+        if let Err(e) = item_bind(obj, column2.clone()) {
             eprintln!("Failed to bind index list item: {e}");
         }
     });
@@ -52,7 +53,6 @@ fn item_setup(
         .ok_or("Object is not a gtk4::ListItem")?;
 
     let icon = Image::builder()
-        // .icon_name("text-x-generic-symbolic")
         .icon_name("audio-x-generic-symbolic")
         .pixel_size(16)
         .build();
@@ -64,9 +64,6 @@ fn item_setup(
 
     if column == Column::LFS {
         icon.add_css_class("dimmed");
-        // icon.set_icon_name(Some("dialog-information"));
-        icon.set_icon_name(Some("package-x-generic-symbolic"));
-        icon.set_tooltip_text(Some("Large File Storage"));
     }
 
     item.set_child(Some(&icon));
@@ -77,6 +74,7 @@ fn item_setup(
 
 fn item_bind(
     obj: &Object,
+    column: Column,
 ) -> Result<(), Box<dyn Error>>
 {
     let item = obj
@@ -94,7 +92,34 @@ fn item_bind(
         .ok_or("Object is not a gtk4::Image")?;
 
     let file_model = boxed.borrow::<FileModel>();
-    icon.set_visible(file_model.lfs);
+
+    if column == Column::LFS {
+        icon.set_icon_name(Some("3d-box-symbolic"));
+        icon.set_tooltip_text(Some("Large File Storage"));
+        icon.set_visible(file_model.lfs);
+    }
+
+    if column == Column::Status {
+        icon.set_icon_name(
+            Some(icon_name_for_extension(&file_model.path))
+        );
+    }
 
     Ok(())
+}
+
+
+fn icon_name_for_extension(path: &Path) -> &str {
+    match path.extension() {
+        Some(ex) => match &ex.to_str() {
+            Some("svg") | Some("png") | Some("jpg") | Some("gif") => "image-x-generic-symbolic",
+            Some("mp3") => "audio-x-generic",
+            Some("exe") => "application-x-executable-symbolic",
+            Some("mp4") => "video-symbolic",
+            Some("zip") | Some("tar") | Some("gz") | Some("xz") | Some("bzip2") | Some("7z") | Some("iso")
+            => "lfs-symbolic",
+            _ => "folder-documents-symbolic",
+        },
+        _ => "folder-documents-symbolic",
+    }
 }

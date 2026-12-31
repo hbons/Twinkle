@@ -37,7 +37,7 @@ use libadwaita::{
 pub fn page(settings: &Settings) -> PreferencesPage {
     let page = PreferencesPage::builder()
         .title("Repository")
-        .icon_name("network-server-symbolic")
+        .icon_name("git-symbolic")
         // .icon_name("cloud-symbolic")
         .build();
 
@@ -103,7 +103,7 @@ fn row_address(_settings: &Settings) -> ExpanderRow {
         .subtitle("git@github.com:hbons/Project")
         .build();
 
-    row.add_prefix(&image("network-server-symbolic"));
+    row.add_prefix(&image("cloud-symbolic"));
 
     row.add_row(
         &row_fingerprint(
@@ -223,9 +223,9 @@ fn row_push(_settings: &Settings) -> ExpanderRow {
         .subtitle("Skip interval polling and sync immediately")
         .build();
 
-    let image = image("folder-symbolic");
+    let image = image("heart-symbolic");
     image.set_margin_end(12);
-    image.add_css_class("accent"); // TODO
+    image.add_css_class("success"); // TODO
 
     switch.bind_property("active", &row, "expanded").build();
 

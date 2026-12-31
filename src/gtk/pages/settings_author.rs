@@ -41,7 +41,7 @@ use crate::gtk::dialogs::preferences::{
 pub fn page(settings: &Settings) -> PreferencesPage {
     let page = PreferencesPage::builder()
         .title("Author")
-        .icon_name("face-smile-symbolic")
+        .icon_name("settings-author")
         // .icon_name("emote-smile-symbolic")
         .build();
 
@@ -150,7 +150,7 @@ fn row_private_key(_settings: &Settings) -> ExpanderRow {
         .child(&button)
         .build();
 
-    row.add_prefix(&image("dialog-password"));
+    row.add_prefix(&image("key-symbolic"));
     row.add_suffix(&button);
 
     row.add_row(
@@ -194,7 +194,7 @@ fn row_public_key(_settings: &Settings) -> ExpanderRow {
         .child(&badge)
         .build();
 
-    row.add_prefix(&image("dialog-password"));
+    row.add_prefix(&image("key-symbolic"));
     row.add_suffix(&button);
     // row.add_suffix(&badge);
 
